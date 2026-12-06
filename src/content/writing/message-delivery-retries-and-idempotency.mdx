@@ -1,0 +1,109 @@
+---
+slug: "message-delivery-retries-and-idempotency"
+title: "Understanding Message Delivery, Retries, and Idempotency"
+summary: "Why at-least-once delivery dominates production distributed systems, how to build idempotent consumers without race conditions, and how to design bounded retries with jitter and dead-letter queues."
+publishedAt: "2026-09-12"
+readingTime: "9 min read"
+tags:
+  - "Distributed Systems"
+  - "Java"
+  - "Spring Boot"
+  - "Kafka & SQS"
+  - "Reliability"
+relatedProjects:
+  - "rbi-review-workflow"
+  - "enterprise-ai-saas"
+  - "fishywatch"
+featured: true
+coverVariant: "idempotency"
+---
+
+## Overview
+
+In distributed backend systems using brokers like **RabbitMQ**, **Amazon SQS**, or **Kafka**, asynchronous workers will eventually process the same message more than once. Broker failovers, consumer restarts, network partitions, and visibility-timeout expirations guarantee it.
+
+Building reliable event-driven workflows is less about chasing "exactly-once everywhere" transport guarantees and more about embracing **at-least-once delivery paired with idempotent consumers**.
+
+<Callout type="info" title="Scope Note">
+This article outlines general distributed-systems patterns grounded in public engineering principles, distinct from any specific employer's proprietary codebase.
+</Callout>
+
+## Delivery Semantics in Practice
+
+- **At-most-once:** Fire and forget. Fast, but messages are lost if a consumer crashes mid-flight. Acceptable only for expendable metrics or telemetry.
+- **At-least-once:** The broker retains the message until the consumer explicitly acknowledges completion. If the consumer crashes before acknowledging or exceeds the processing visibility timeout, the broker redelivers the message.
+- **Effectively-once (At-least-once + Idempotent Consumer):** The practical production standard. The broker may deliver duplicates, but the consumer guarantees that repeated deliveries produce the exact same final state without duplicate side effects.
+
+## The Dual-Write Trap and the Transactional Outbox
+
+A classic distributed-systems bug happens when a service updates its database and *then* publishes an event to RabbitMQ or SQS:
+
+1. Database transaction commits.
+2. Process crashes or the broker times out before the publish succeeds.
+3. Downstream workflows never start—leaving the system permanently out of sync.
+
+Reversing the order (publish first, then commit) has the opposite bug: the database commit can roll back after downstream consumers have already acted on the event.
+
+<MermaidDiagram
+  title="Transactional Outbox Pattern"
+  caption="Persist domain state and the outgoing event atomically in one local transaction, then relay asynchronously."
+  chart={`
+sequenceDiagram
+  participant API as Backend Service
+  participant DB as Relational DB (State + Outbox Table)
+  participant Relay as Outbox Poller / CDC
+  participant Broker as RabbitMQ / SQS / Kafka
+
+  API->>DB: BEGIN TX
+  API->>DB: Update domain entity
+  API->>DB: Insert event into outbox table
+  API->>DB: COMMIT TX
+  Relay->>DB: Read unpublished outbox rows
+  Relay->>Broker: Publish event (with unique eventId)
+  Relay->>DB: Mark outbox row published
+  `}
+/>
+
+Because the relay itself operates with at-least-once semantics, downstream consumers **still** must be idempotent.
+
+## Atomic Idempotency vs. Check-Then-Act Races
+
+A subtle mistake in asynchronous consumers is checking whether an event ID exists in the database and *then* inserting a record and running business logic. Under concurrent redeliveries across two worker pods, both workers pass the existence check simultaneously and both execute side effects.
+
+Instead, idempotency should be enforced **atomically inside the same local transaction** using a unique constraint on the consumer name and idempotency key (or conditional state transitions such as moving a workflow strictly from `PENDING` to `PROCESSING`). If the insert conflicts or the conditional update affects zero rows, the worker safely acknowledges the duplicate without triggering side effects.
+
+<MermaidDiagram
+  title="Idempotent Consumer, Backoff & Dead-Letter Flow"
+  caption="Separating duplicate suppression from transient backoff retries and poison-message isolation."
+  chart={`
+flowchart TD
+  Msg["Incoming Message (eventId)"] --> Guard{"Atomic Idempotency Check<br/>(Unique Constraint / State Guard)"}
+  Guard -- "Already processed" --> AckDup["ACK Safely (No-op)"]
+  Guard -- "First valid execution" --> Work["Execute Domain Mutation + Commit"]
+  Work -- "Success" --> AckOk["ACK Message"]
+  Work -- "Transient Error (503 / Timeout)" --> RetryCheck{"Attempts < Max?"}
+  RetryCheck -- "Yes" --> Backoff["Requeue with Exponential Backoff + Jitter"]
+  RetryCheck -- "No" --> DLQ["Route to Dead-Letter Queue (DLQ)"]
+  Work -- "Permanent / Schema Error" --> DLQ
+  `}
+/>
+
+## Bounded Retries, Exponential Backoff, and Jitter
+
+Not every failure should trigger an immediate retry:
+
+- **Transient failures** (downstream `503`, transient lock contention, network timeouts): Retry with **exponential backoff plus full jitter** so recovering downstream services are not overwhelmed simultaneously by synchronized retry storms (the thundering herd problem).
+- **Permanent / poison failures** (malformed payloads, schema mismatches, illegal state transitions): Route immediately to a **Dead-Letter Queue (DLQ)** with structured error context rather than burning worker concurrency on doomed retries.
+
+## Operational Checklist for Production Queues
+
+1. **Always bound maximum retry counts** before dead-lettering—unbounded retries turn a single bad payload into an infinite CPU and cost loop.
+2. **Alert on DLQ depth and oldest-message age**, not only on consumer pod restarts.
+3. **Design DLQ replay safely:** When every consumer is idempotent, replaying repaired DLQ messages back into the main queue becomes a predictable recovery step.
+4. **Propagate correlation IDs** from the producer into message headers so logs trace seamlessly across asynchronous hops.
+
+## Key Takeaways
+
+- Assume duplicate delivery will occur in production; protect every state-mutating consumer with atomic database idempotency guards.
+- Use the transactional outbox whenever local state persistence and event publication must never diverge.
+- Pair bounded exponential backoff with jitter for transient errors and DLQs for poison payloads.

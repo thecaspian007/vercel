@@ -1,0 +1,108 @@
+---
+slug: "designing-multi-tenant-saas-architecture"
+title: "Designing a Multi-Tenant SaaS Architecture"
+summary: "Architectural trade-offs in multi-tenant backend systems: logical vs. physical isolation, request-scoped and asynchronous tenant context propagation, licensing entitlements, and noisy-neighbor protection."
+publishedAt: "2026-10-18"
+readingTime: "8 min read"
+tags:
+  - "Java"
+  - "Spring Boot"
+  - "Multi-Tenancy"
+  - "SaaS Architecture"
+  - "System Design"
+relatedProjects:
+  - "enterprise-ai-saas"
+  - "custom-domain-infrastructure"
+featured: true
+coverVariant: "multi-tenancy"
+---
+
+## Overview
+
+Multi-tenancy is rarely just adding a tenant identifier column to a database table. Once a B2B SaaS platform serves Trial, Starter, and Enterprise customers concurrently, tenancy touches authentication, request routing, caching, asynchronous queues, rate limiting, search indexes, and billing entitlements.
+
+<Callout type="info" title="Scope Note">
+This article discusses general multi-tenant architecture patterns grounded in public engineering principles. Any conceptual overlap with production systems I have worked on is high-level; proprietary schemas and internal implementation details are excluded.
+</Callout>
+
+## Choosing an Isolation Model
+
+Most B2B backends navigate three primary persistence topologies, balancing operational simplicity against blast-radius isolation and regulatory compliance:
+
+| Isolation Model | Operational Overhead | Noisy-Neighbor Risk | Best Suited For |
+| --- | --- | --- | --- |
+| **Shared DB, Shared Schema (Logical)** | Low | Higher (requires strict quotas & indexing) | High-volume Trial/Starter tiers and unified SaaS upgrades |
+| **Shared DB, Separate Schemas** | Medium | Medium (shared connection pools & CPU) | Moderate enterprise counts with compliance separation |
+| **Database / Cluster per Tenant (Physical)** | High | Low | Strict regulated enterprise tiers or dedicated VPC deployments |
+
+In practice, many production platforms start with **logical isolation** across core operational stores—pairing composite indexes led by the tenant key with strict middleware and repository guards—and selectively layer physical isolation (dedicated object storage prefixes, vector namespaces, or isolated clusters) when enterprise compliance or throughput profiles demand it.
+
+## Propagating Tenant Context Across Sync and Async Boundaries
+
+The most common source of cross-tenant bugs is implicit or leaked tenant state: trusting a client-supplied organization header without verifying membership, failing to clear thread-bound context after an HTTP request completes on a pooled worker thread, or dropping tenant metadata when dispatching work asynchronously.
+
+<MermaidDiagram
+  title="End-to-End Tenant Context Propagation"
+  caption="Verified tenant context binds at the request edge, clears on thread completion, and serializes explicitly into asynchronous queues."
+  chart={`
+sequenceDiagram
+  participant Client as Client / Browser
+  participant Filter as Auth & Tenant Filter
+  participant Service as Domain Service
+  participant Store as Scoped DB & Cache
+  participant Queue as Message Broker (SQS / RabbitMQ)
+  participant Worker as Async Consumer
+
+  Client->>Filter: Request + Auth Token + Org Header
+  Filter->>Filter: Verify user membership & sandbox mode
+  Filter->>Service: Bind immutable TenantContext
+  Service->>Store: Query with mandatory tenantId scope
+  Service->>Queue: Publish job with tenantId & orgId attributes
+  Filter->>Filter: Clear thread-local context on response
+  Queue->>Worker: Deliver message with tenant attributes
+  Worker->>Worker: Re-bind TenantContext, execute, then clear
+  `}
+/>
+
+### Handling Multi-Org and Sandbox Switching
+
+When a single user identity can switch between multiple customer organizations or sandbox environments:
+
+- **Membership Verification:** Every switch request must be validated against active role and organization memberships on the server before binding the new context.
+- **Zero Fallback Defaults:** If an organization header or custom-domain host fails resolution, reject the request explicitly rather than falling back to a user's default workspace.
+- **Explicit Async Envelopes:** Thread-bound context never crosses thread pools or message brokers automatically. Every asynchronous event must carry tenant, organization, and correlation identifiers as explicit message attributes.
+
+## Entitlements, Quotas, and Noisy-Neighbor Protection
+
+<MermaidDiagram
+  title="Layered Multi-Tenant Request Guard"
+  caption="Separating fast-path Redis rate limiting from plan entitlement checks and asynchronous usage metering."
+  chart={`
+flowchart LR
+  Req["Incoming Request"] --> Auth["Auth & Membership Check"]
+  Auth --> Ent["Plan Entitlement Check<br/>(Trial / Starter / Enterprise)"]
+  Ent --> RL["Redis Per-Tenant Rate Limit"]
+  RL --> App["Domain Service + Scoped Queries"]
+  App --> Usage["Async Usage Event (SQS / Queue)"]
+  `}
+/>
+
+When Trial, Starter, and Enterprise tiers share compute and downstream AI/LLM quotas:
+
+1. **Plan Entitlements** answer *"Can this organization use this feature?"* Caching plan descriptors with short TTLs and explicit invalidation on subscription updates keeps checks fast.
+2. **Per-Tenant Rate Limits** in **Redis** answer *"Is this tenant exceeding burst capacity right now?"* Separating burst protection per tenant prevents one customer's bulk ingestion or webhook storm from exhausting database pools for other customers.
+3. **Usage Metering & Overages** should emit immutable usage events asynchronously rather than taking synchronous row locks on billing tables inside every interactive API call.
+
+## Cache Keys, Sharing Boundaries, and Vector Retrieval
+
+Three subtle areas frequently trip up multi-tenant engineering teams:
+
+- **Namespaced Caches:** Never key shared Redis caches solely by resource identifier. Prefix every cache entry with both tenant and organization/sandbox identifiers so context switches never serve stale permissions or cross-tenant payloads.
+- **External Sharing & Immutable Snapshots:** When tenants share reports or AI workspaces externally with prospects or clients, bind shared links to immutable point-in-time snapshots with explicit viewer scopes rather than live mutable workspace queries.
+- **AI / Vector Retrieval:** Tenant and access-control metadata filters must be enforced directly inside the vector search query or before chunks reach a language model—never rely on prompt instructions for tenant isolation.
+
+## Key Takeaways
+
+- Treat tenant identity as an explicit, verified security boundary across HTTP APIs, caches, queues, and search indexes.
+- Always clear thread-scoped context on request completion and serialize tenant metadata explicitly into every asynchronous message.
+- Protect shared databases and downstream LLM/SaaS dependencies with per-tenant rate limits before noisy neighbors trigger cascading latency.

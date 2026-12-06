@@ -1,0 +1,153 @@
+---
+slug: "rbi-review-workflow"
+title: "RBI Video KYC Review Workflow"
+shortTitle: "RBI Video KYC Review Workflow"
+organization: "IDfy"
+role: "Software Engineer / Senior Software Engineer"
+timeline: "2022 – 2024 (IDfy)"
+priority: 3
+featured: true
+categories:
+  - "Backend Engineering"
+  - "Distributed Systems"
+  - "Architecture and Design"
+summary: "Automated, queue-driven compliance review pipeline that helped scale daily Video KYC review capacity from ~2,000 to 25,000 reviews and cut turnaround time from ~2 days to under 5 minutes."
+problemStatement: "Manual, poorly batched Video KYC compliance review workflows created multi-day backlogs (~2 days turnaround) and capped daily operational capacity at ~2,000 reviews, delaying customer onboarding for regulated financial enterprises."
+contribution: "Contributed to backend workflow automation, asynchronous queue-based processing, state-machine reliability, error handling, and operational telemetry pipelines."
+keyOutcome: "Team and engineering improvements expanded daily review capacity from ~2K to 25K reviews/day (12.5×) and reduced turnaround time from ~2 days to under 5 minutes."
+stack:
+  - "Java"
+  - "Microservices"
+  - "RabbitMQ"
+  - "ClickHouse"
+  - "Metabase"
+  - "Kubernetes"
+metrics:
+  - label: "Daily Review Capacity"
+    value: "2K → 25K"
+    scope: "Operational Impact"
+    note: "Team & engineering workflow transformation (~12.5× capacity expansion)."
+  - label: "Review Turnaround Time"
+    value: "~2 days → <5 min"
+    scope: "Operational Impact"
+    note: "End-to-end compliance review latency improvement."
+relatedArticles:
+  - "message-delivery-retries-and-idempotency"
+relatedProjects:
+  - "real-time-video-kyc"
+  - "enterprise-ai-saas"
+placeholderNotice: "Exact breakdown of manual vs. automated rule percentages and internal team attribution details are flagged for confirmation in CONTENT_REVIEW.md."
+---
+
+## Overview
+
+In regulated RBI Video KYC operations, completing the live video call is only half of the verification lifecycle. Every session must undergo a structured compliance review—verifying audio/video artifacts, identity checks, location/compliance rules, and audit trails—before an enterprise bank can activate a customer's account.
+
+I contributed to backend engineering and workflow automation efforts at IDfy that transformed this post-call review pipeline from a multi-day bottleneck into a near-real-time operation.
+
+## Business Context
+
+For banks and fintechs, onboarding latency directly impacts activation rates. When Video KYC reviews took ~2 days to finalize, end customers dropped off during account opening, and enterprise operations teams hit hard throughput ceilings around ~2,000 reviews per day during growth campaigns.
+
+Scaling operations linearly by throwing more manual reviewers at unstructured queues was neither cost-effective nor fast enough to satisfy enterprise SLAs.
+
+## Problem Statement
+
+The original review operations suffered from several systemic bottlenecks:
+
+1. **Sequential, manual handling:** Reviewers spent excessive time manually assembling session artifacts and verifying routine checklist items before reaching actual edge-case judgments.
+2. **Lack of queue prioritization and automated pre-validation:** Incomplete or failed sessions mixed with valid sessions, wasting human review bandwidth.
+3. **Fragile state transitions and error recovery:** Transient failures in downstream artifact retrieval or verification checks stalled tasks silently without clear retry or dead-letter handling.
+4. **Limited SLA visibility:** Operations leads lacked granular queue-age and stage-level bottleneck telemetry.
+
+## System Requirements
+
+- **Functional:** Automated post-call ingestion of Video KYC artifacts, rule-based pre-checks, structured task routing into reviewer queues, deterministic state transitions, and compliance audit logging.
+- **Non-Functional:** Support 25,000+ daily review workflows with end-to-end turnaround under 5 minutes; idempotent task execution under message redelivery; bounded retries with clear failure isolation; and analytical visibility into queue SLAs.
+
+## Architecture
+
+<ArchitectureDiagram variant="rbi-review-workflow" />
+
+### Pipeline Stages
+
+1. **Event Ingestion:** Call-completion events trigger asynchronous workflow creation via **RabbitMQ** instead of relying on periodic batch polling.
+2. **Automated Pre-Checks:** Backend workers validate required artifacts and run automated verification steps before surfacing the case to human reviewers.
+3. **Prioritized Reviewer Routing:** Clean, pre-validated cases enter active review queues with SLA tracking rather than sitting in unindexed backlogs.
+4. **Analytics & SLA Monitoring:** State transition timestamps flow into **ClickHouse** and **Metabase** dashboards so operational bottlenecks are visible immediately.
+
+<Callout type="placeholder" title="Scope & Attribution Note">
+Expanding review capacity from ~2K to 25K/day and cutting turnaround from ~2 days to under 5 minutes was a cross-functional engineering and operations achievement. My contributions focused on the backend services, queue-driven workflow processing, reliability, and telemetry layers.
+</Callout>
+
+## My Role and Contributions
+
+- **Workflow Automation & Backend Services:** Implemented backend state transitions and automated pre-processing stages in Java microservices to eliminate manual handoffs.
+- **Queue-Based Processing & Reliability:** Worked on RabbitMQ consumer pipelines, idempotent message handling, retry semantics, and error isolation so transient downstream errors did not lose or duplicate review tasks.
+- **Operational Telemetry:** Contributed to event instrumentation feeding ClickHouse and Metabase dashboards used to track review queue depth, stage durations, and SLA compliance.
+
+## Technical Implementation
+
+<MermaidDiagram
+  title="Review Task State Machine (Conceptual)"
+  caption="Explicit state transitions prevent double-assignment and make stalled tasks observable."
+  chart={`
+stateDiagram-v2
+  [*] --> CallCompleted
+  CallCompleted --> PreCheckQueued: Publish RabbitMQ event
+  PreCheckQueued --> PreChecking: Worker claims task (idempotent)
+  PreChecking --> ReadyForReview: Automated checks pass
+  PreChecking --> RetryOrDLQ: Transient / validation failure
+  RetryOrDLQ --> PreCheckQueued: Exponential backoff retry
+  ReadyForReview --> UnderReview: Assigned to reviewer
+  UnderReview --> Approved: Compliance verified
+  UnderReview --> Rejected: Compliance failed
+  `}
+/>
+
+<ExpandableDetail title="Deep Dive: Avoiding Duplicate Work & Stalled Tasks in Queue Workflows" subtitle="Idempotency and state guards in asynchronous compliance pipelines">
+When processing tens of thousands of review jobs daily across distributed workers:
+- **Idempotency Keys & State Guards:** Workers verify the current persisted workflow state before executing side effects, using conditional updates so redelivered RabbitMQ messages cannot duplicate review records or double-notify enterprise webhooks.
+- **Dead-Letter Isolation:** Poison payloads or unrecoverable artifact errors route to dedicated retry/DLQ paths instead of blocking healthy tasks at the head of the queue.
+</ExpandableDetail>
+
+## Key Engineering Decisions
+
+1. **Event-driven initiation over batch polling:** Triggering review preparation immediately upon call completion eliminated idle batch-window delays that previously added hours to turnaround time.
+2. **Automated pre-validation before human touchpoints:** Filtering and pre-assembling artifacts before a reviewer opens a case dramatically reduced per-review handling time.
+3. **Stage-level timestamp telemetry in ClickHouse:** Recording timestamps at each state transition allowed teams to pinpoint whether delays came from artifact generation, worker queues, or reviewer capacity.
+
+## Trade-offs
+
+- **Event-driven complexity vs. simple cron batches:** Moving to continuous RabbitMQ-driven state machines required stronger idempotency, retry policies, and consumer monitoring than simple scheduled batch jobs, but was essential to achieve sub-5-minute SLAs.
+- **Strict state-machine constraints vs. ad-hoc updates:** Enforcing legal state transitions adds slight schema rigidity, while preventing race conditions between automated workers and human reviewers.
+
+## Challenges
+
+- Handling out-of-order post-call events (e.g., media recording completion arriving after call-end signaling).
+- Preventing transient third-party verification timeouts from causing queue backlogs during peak banking hours.
+- Maintaining full auditability of every automated and manual decision for regulatory compliance.
+
+## Reliability and Scalability
+
+- Horizontally scalable **Java** workflow consumers backed by **RabbitMQ**.
+- Clear separation between transient retries and terminal failures so operational queues stay responsive under partial downstream degradation.
+- Continuous SLA monitoring via **ClickHouse** and **Metabase**.
+
+## Measurable Outcomes
+
+| Metric | Before | After | Scope |
+| --- | --- | --- | --- |
+| Daily Review Capacity | ~2,000 / day | **25,000 / day** | Team & engineering operational impact (~12.5×) |
+| End-to-End Turnaround | ~2 days | **< 5 minutes** | Team & engineering operational impact |
+
+## Lessons Learned
+
+- Turnaround-time breakthroughs rarely come from speeding up one database query; they come from eliminating idle waiting states between stages and automating repetitive pre-checks.
+- In compliance workflows, **explicit state machines + idempotent consumers** are the difference between resilient scale and silent operational drift.
+
+## Related Technical Writing
+
+- [Understanding Message Delivery, Retries, and Idempotency](/writing/message-delivery-retries-and-idempotency)
+- [Real-Time Video KYC Platform — IDfy](/work/real-time-video-kyc)
+

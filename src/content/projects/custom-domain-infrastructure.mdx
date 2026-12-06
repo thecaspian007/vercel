@@ -1,0 +1,141 @@
+---
+slug: "custom-domain-infrastructure"
+title: "Custom Domain Infrastructure — IDfy"
+shortTitle: "Custom Domain Infrastructure"
+organization: "IDfy"
+role: "Software Engineer / Senior Software Engineer"
+timeline: "IDfy (2021 – 2024)"
+priority: 4
+featured: true
+categories:
+  - "Cloud Infrastructure"
+  - "Backend Engineering"
+  - "Architecture and Design"
+summary: "Multi-tenant custom domain routing architecture enabling enterprise customers to serve verification experiences under their own branded subdomains using DNS, Load Balancers, and Kubernetes Ingress."
+problemStatement: "Enterprise financial institutions require white-labeled, customer-facing verification links hosted on their own trusted domains rather than generic vendor URLs, demanding reliable DNS verification, TLS lifecycle management, and tenant-aware routing."
+contribution: "Worked on backend domain-mapping logic, DNS validation workflows, Kubernetes Ingress and load-balancer routing configuration, and operational failure handling."
+keyOutcome: "Enabled branded enterprise custom-domain onboarding across cloud load balancers, Kubernetes Ingress, and tenant-aware backend services."
+stack:
+  - "DNS"
+  - "Kubernetes"
+  - "Ingress"
+  - "Load Balancers"
+  - "Cloud Infrastructure"
+  - "Java"
+  - "TLS / HTTPS"
+metrics:
+  - label: "Routing Pattern"
+    value: "Multi-Tenant"
+    scope: "Platform Scale"
+    note: "Host-header tenant resolution across shared cloud ingress."
+  - label: "Infrastructure Layer"
+    value: "K8s Ingress + LB"
+    scope: "Platform Scale"
+    note: "Unified edge routing and TLS termination."
+relatedArticles:
+  - "designing-multi-tenant-saas-architecture"
+relatedProjects:
+  - "real-time-video-kyc"
+  - "enterprise-ai-saas"
+placeholderNotice: "Specific TLS certificate automation tooling (e.g., cert-manager vs. managed cloud certs), exact ingress controller flavor, and customer domain counts are flagged for confirmation in CONTENT_REVIEW.md."
+---
+
+## Overview
+
+Enterprise banks and consumer fintechs operating KYC flows care deeply about brand trust during user onboarding. Redirecting an end customer from a bank's app to an unfamiliar third-party domain increases phishing suspicion and hurts verification completion rates.
+
+At IDfy, I worked on the custom domain infrastructure enabling enterprise customers to serve verification journeys under their own branded domains (such as `kyc.<customer-domain>`) backed by shared cloud-native Kubernetes infrastructure.
+
+## Business Context
+
+White-labeled custom domains are a standard enterprise expectation in identity verification and financial SaaS. However, spinning up dedicated load balancers and isolated application clusters for every customer domain quickly becomes operationally unsustainable and expensive.
+
+The platform needed a repeatable architecture where customers could point a DNS record to platform-managed endpoints, pass domain verification, terminate HTTPS securely, and route requests into tenant-aware backend services.
+
+## Problem Statement
+
+Supporting arbitrary customer-owned hostnames across shared Kubernetes infrastructure introduces several operational and security challenges:
+
+1. **Domain ownership verification:** Ensuring a tenant cannot claim or hijack another customer's hostname before routing rules are activated.
+2. **DNS & propagation edge cases:** Handling CNAME misconfigurations, stale TTLs, and partial customer DNS setups without breaking existing traffic.
+3. **TLS & edge routing:** Terminating HTTPS cleanly at the load balancer or Kubernetes Ingress tier while preserving original host headers for downstream tenant resolution.
+4. **Failure isolation:** Preventing a misconfigured domain rule from disrupting shared ingress routing for all other customers.
+
+## System Requirements
+
+- **Functional:** Tenant-to-domain mapping registry, DNS ownership/CNAME verification checks, cloud load balancer and Kubernetes Ingress routing, TLS termination, and host-header tenant context resolution in backend services.
+- **Non-Functional:** Zero per-tenant cluster duplication; predictable rollout and rollback of ingress rules; strict validation against duplicate domain claims; and clear diagnostic visibility when DNS or TLS provisioning fails.
+
+## Architecture
+
+<ArchitectureDiagram variant="custom-domain-infrastructure" />
+
+### Layer Responsibilities
+
+- **Enterprise Customer DNS:** Customers configure a `CNAME` record pointing their chosen subdomain to the platform's edge hostname.
+- **Cloud Load Balancer:** Provides stable public entrypoints, health checks, and edge traffic distribution.
+- **Kubernetes Ingress:** Routes incoming HTTP/HTTPS traffic by `Host` header to target services and coordinates TLS termination.
+- **Backend Domain Registry & Services:** Validates domain mappings, resolves tenant configuration from the verified `Host` header, and enforces tenant isolation downstream.
+
+<Callout type="placeholder" title="Needs Confirmation (CONTENT_REVIEW.md)">
+Exact certificate provisioning mechanism (e.g., managed cloud certificates vs. Kubernetes `cert-manager` / ACME), exact ingress controller (e.g., NGINX Ingress vs. cloud ALB/GCE Ingress), and quantitative adoption metrics are left non-specific pending confirmation.
+</Callout>
+
+## My Role and Contributions
+
+- Worked on backend domain-mapping workflows and tenant host resolution logic.
+- Configured and operated **Kubernetes Ingress** and cloud **Load Balancer** routing layers for custom-domain traffic.
+- Investigated and resolved DNS propagation, TLS/routing, and header-forwarding edge cases across environments.
+
+## Technical Implementation
+
+### Request Resolution & Failure Boundaries
+
+1. **Onboarding Validation:** Before activating routing for a custom domain, backend checks verify that the domain isn't already claimed by another tenant and that expected DNS resolution targets the platform edge.
+2. **Edge Forwarding:** Load balancers and Kubernetes Ingress preserve the incoming `Host` header (`X-Forwarded-Host` / `Host`) while terminating TLS at the edge.
+3. **Tenant Context Binding:** Backend request interceptors match the normalized host against the cached tenant domain registry and reject unrecognized or unverified host headers rather than falling back to a default tenant.
+
+<ExpandableDetail title="Deep Dive: Operational Failure Scenarios in Custom Domain Routing" subtitle="Edge cases considered when operating multi-tenant ingress">
+- **Stale or Hijacked DNS:** If a customer deletes or repoints a `CNAME`, periodic verification or certificate renewal alerts detect drift before silent outages occur.
+- **Header Spoofing Prevention:** Backend services only trust `Host` / forwarded headers set by trusted load-balancer/ingress hops and reject unrecognized hostnames explicitly (HTTP 404/403) instead of defaulting to Tenant #1.
+- **Wildcard vs. Per-Domain Rules:** Careful ingress rule validation ensures malformed host entries cannot cause ingress controller reload failures affecting neighboring tenants.
+</ExpandableDetail>
+
+## Key Engineering Decisions
+
+1. **Shared ingress + host-based routing over per-tenant load balancers:** Keeping tenants on shared load balancers and Kubernetes Ingress eliminated per-customer cloud LB cost and reduced provisioning overhead.
+2. **Explicit host allowlisting in backend services:** Rejecting unknown hosts at the application/ingress boundary prevents accidental cross-tenant fallback if a DNS record points to the platform prematurely.
+
+## Trade-offs
+
+- **Shared ingress blast radius vs. infrastructure efficiency:** Shared Kubernetes Ingress scales cleanly across many enterprise domains, but demands strict validation and staged rollouts for ingress configuration changes.
+- **Customer-managed DNS vs. full DNS delegation:** Using `CNAME` onboarding respects enterprise security policies (customers keep root DNS control) at the cost of occasional customer-side DNS misconfiguration during setup.
+
+## Challenges
+
+- Coordinating across external customer IT/DNS teams when `CNAME` TTLs or CAA records blocked verification or certificate issuance.
+- Ensuring multi-layer header preservation across cloud load balancers, ingress controllers, and Java backend services.
+
+## Reliability and Scalability
+
+- Load-balancer health checks and Kubernetes readiness probes ensure traffic routes only to healthy backend pods.
+- Caching verified domain-to-tenant mappings minimizes lookup latency on the hot request path while keeping invalidation bounded on domain updates.
+
+## Measurable Outcomes
+
+- Delivered production custom-domain onboarding capability enabling white-labeled enterprise verification URLs on shared cloud-native infrastructure.
+
+<Callout type="placeholder" title="Pending Confirmation">
+Quantitative metrics (e.g., number of enterprise custom domains onboarded or provisioning time reduction) can be added once verified in `CONTENT_REVIEW.md`.
+</Callout>
+
+## Lessons Learned
+
+- Multi-tenant edge infrastructure is as much about **validation guardrails and clear customer diagnostics** as it is about Kubernetes YAML.
+- Never allow an unrecognized `Host` header to fall back silently to a default tenant configuration.
+
+## Related Technical Writing
+
+- [Designing a Multi-Tenant SaaS Architecture](/writing/designing-multi-tenant-saas-architecture)
+- [Real-Time Video KYC Platform — IDfy](/work/real-time-video-kyc)
+

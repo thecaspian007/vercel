@@ -1,0 +1,186 @@
+---
+slug: "real-time-video-kyc"
+title: "Real-Time Video KYC Platform — IDfy"
+shortTitle: "Real-Time Video KYC Platform"
+organization: "IDfy"
+role: "Software Engineer → Senior Software Engineer"
+timeline: "July 2021 – November 2024"
+priority: 2
+featured: true
+categories:
+  - "Real-Time Systems"
+  - "Backend Engineering"
+  - "Distributed Systems"
+  - "Cloud Infrastructure"
+summary: "Production real-time P2P Video KYC and onboarding infrastructure built on Java microservices, WebRTC, Janus, and RabbitMQ supporting 100K+ daily calls, 7K+ concurrent sessions, and 900+ RPS peak IPL traffic for Dream11."
+problemStatement: "Regulated banking and fintech onboarding requires low-latency, resilient live video verification sessions capable of handling unpredictable network conditions, high concurrent load, and strict auditability across millions of end users."
+contribution: "Built and maintained Java backend microservices, session lifecycle and signaling workflows, asynchronous RabbitMQ processing, and production observability pipelines across 3+ years (SE to Senior SE)."
+keyOutcome: "Platform supported 100K+ daily calls, 7K+ concurrent sessions, and 900+ RPS peak IPL-season onboarding traffic (Dream11) alongside Amex, Amazon Pay, HDFC Bank, PhonePe, and Federal Bank."
+stack:
+  - "Java"
+  - "Microservices"
+  - "WebRTC"
+  - "Janus"
+  - "Ant Media"
+  - "RabbitMQ"
+  - "Kubernetes"
+  - "Docker"
+  - "GCP & AWS"
+  - "ClickHouse"
+  - "Logstash"
+  - "Kibana"
+  - "Metabase"
+metrics:
+  - label: "Daily Real-Time Calls"
+    value: "100K+"
+    scope: "Platform Scale"
+    note: "Daily Video KYC call volume supported by the IDfy platform."
+  - label: "Concurrent Sessions"
+    value: "7K+"
+    scope: "Platform Scale"
+    note: "Concurrent real-time media and signaling sessions supported."
+  - label: "Peak Onboarding Load"
+    value: "900+ RPS"
+    scope: "Platform Scale"
+    note: "Handled 900+ RPS during IPL season for Dream11 account onboarding and KYC."
+relatedArticles:
+  - "scaling-real-time-video-communication-systems"
+  - "message-delivery-retries-and-idempotency"
+relatedProjects:
+  - "rbi-review-workflow"
+  - "custom-domain-infrastructure"
+githubUrl: "https://github.com/thecaspian007/video-calling-app"
+placeholderNotice: "Internal Janus cluster topology, exact call-routing algorithms, and proprietary SLA/latency numbers are excluded and tracked in CONTENT_REVIEW.md."
+---
+
+## Overview
+
+During my tenure at IDfy (Software Engineer from July 2021 to June 2023, and Senior Software Engineer from July 2023 to November 2024), I worked on the backend and real-time communication systems powering IDfy's enterprise Video KYC platform.
+
+The platform enabled regulated financial institutions and high-traffic consumer apps—including **Dream11** (account onboarding and KYC, handling **900+ RPS** peak load during the IPL season), **Amex**, **Amazon Pay**, **HDFC Bank**, **PhonePe**, and **Federal Bank**—to conduct live, auditable video identity verification and onboarding at national scale, powered by WebRTC, Janus, and Ant Media servers supporting **100K+ daily calls** and **7K+ concurrent sessions**.
+
+## Business Context
+
+Under Reserve Bank of India (RBI) Video-based Customer Identification Process (V-CIP) guidelines, banks and fintechs can onboard customers remotely through live video interactions with verification agents, provided session integrity, media recording, geolocation, and audit trails meet strict compliance standards.
+
+Unlike consumer video chat, a failed or dropped Video KYC call directly translates into lost customer onboarding conversion for enterprise banks. The platform had to operate reliably across diverse consumer mobile devices and variable cellular networks while scaling dynamically during peak business hours.
+
+## Problem Statement
+
+Operating real-time video verification at 100K+ daily calls and 7K+ concurrent sessions introduces distinct systems engineering challenges:
+
+1. **Separating control plane from media plane:** Session state, agent-customer pairing, authentication, and compliance triggers require transactional backend microservices, while live audio/video streams require low-latency RTP/WebRTC media handling.
+2. **Stateful session coordination:** Real-time calls go through complex lifecycle transitions (waiting, connected, reconnecting, completed, dropped, failed) that must stay consistent under network jitter and client disconnects.
+3. **Post-call asynchronous fan-out:** Recording capture, artifact validation, downstream verification checks, and customer webhooks cannot block active signaling threads.
+4. **Production observability across distributed media and microservices:** Diagnosing why a specific call failed—whether ICE/TURN connectivity, Janus media server pressure, or a downstream webhook timeout—requires correlated telemetry across services.
+
+## System Requirements
+
+- **Functional:** Real-time two-party audio/video session establishment, signaling negotiation (SDP/ICE), room and session lifecycle management, media recording capture, post-call event emission, and customer integration webhooks.
+- **Non-Functional:** Support for 100K+ daily calls and 7K+ concurrent sessions; clear decoupling between stateless APIs, stateful signaling/media sessions, and async post-call pipelines; production-grade logging and analytics in ClickHouse, Logstash, Kibana, and Metabase.
+
+## Architecture
+
+<ArchitectureDiagram variant="real-time-video-kyc" />
+
+### Separation of Responsibilities: WebRTC, Janus, and Backend Services
+
+| Component | Primary Responsibility | What It Does Not Own |
+| --- | --- | --- |
+| **WebRTC (Client / Browser)** | Captures camera/mic media, negotiates ICE candidates (STUN/TURN), encrypts SRTP streams, and adapts bitrate to network conditions. | Business rules, KYC compliance state, or persistent audit storage. |
+| **Janus Media Server** | Acts as the WebRTC gateway/SFU, manages peer media sessions/rooms, relays RTP streams, and handles media recording streams. | Customer entitlements, agent allocation logic, or downstream KYC workflows. |
+| **Java Backend Microservices** | Manages authentication, session state machines, signaling orchestration, RabbitMQ event publication, and enterprise APIs/webhooks. | Raw RTP packet forwarding or media transcoding. |
+
+<Callout type="placeholder" title="Confidentiality Boundary">
+Exact Janus cluster sizing, proprietary agent-call allocation heuristics, and internal VPC/network topologies are intentionally omitted to respect IDfy confidentiality.
+</Callout>
+
+## My Role and Contributions
+
+- **Backend Microservices & Session Workflows:** Developed and maintained Java microservices managing Video KYC session state transitions, signaling coordination, and client/agent workflow APIs.
+- **Real-Time Communication Infrastructure:** Worked directly on WebRTC and Janus integration workflows, debugging media/signaling edge cases and improving session stability across real-world mobile networks.
+- **Asynchronous Event Processing:** Built and maintained RabbitMQ-based asynchronous workflows connecting session lifecycle events to downstream recording, verification, and notification services.
+- **Reliability, Scalability & Production Debugging:** Contributed to platform reliability improvements, container orchestration on Kubernetes/Docker across GCP and AWS, and production telemetry using Logstash, ClickHouse, Kibana, and Metabase.
+
+## Technical Implementation
+
+### Signaling & Session Lifecycle Flow
+
+<MermaidDiagram
+  title="High-Level Session & Post-Call Event Lifecycle"
+  caption="Signaling establishes the WebRTC session via Janus while RabbitMQ decouples post-call verification and analytics."
+  chart={`
+sequenceDiagram
+  participant Client as Customer & Agent Browsers
+  participant API as Java Signaling & Session Service
+  participant Janus as Janus WebRTC Server
+  participant MQ as RabbitMQ
+  participant Ops as Verification & ClickHouse Analytics
+
+  Client->>API: Join session / request token
+  API->>Janus: Create/attach room handle
+  API-->>Client: Session credentials & ICE config
+  Client->>Janus: SDP Offer/Answer & ICE candidates
+  Janus-->>Client: Live SRTP Audio/Video Stream
+  Client->>API: Call ended / disconnect event
+  API->>MQ: Publish SessionCompleted event
+  MQ->>Ops: Trigger recording, review & ClickHouse ingestion
+  `}
+/>
+
+### Observability & Production Telemetry
+
+Debugging real-time systems requires correlating application logs with media-server and network events:
+
+- **Logstash & Kibana:** Centralized structured service logs across Java microservices for rapid incident triage.
+- **ClickHouse & Metabase:** Enabled fast analytical queries over high-volume session events, completion funnels, drop-off patterns, and operational SLAs.
+
+<ExpandableDetail title="Deep Dive: Common Failure Modes in WebRTC + Janus Production Systems" subtitle="Classes of issues encountered in mobile-first real-time verification">
+1. **Asymmetric NAT / Restrictive Enterprise Firewalls:** Clients behind strict corporate or mobile carrier NATs fail direct peer/STUN connectivity and depend on TURN fallback.
+2. **Transient Mobile Disconnects vs. Terminal Hang-ups:** Distinguishing a 5-second cellular handoff from a genuine user drop prevents prematurely closing compliance sessions.
+3. **Signaling vs. Media Desynchronization:** Ensuring session state machines reconcile cleanly when a browser tab closes abruptly without sending an explicit leave signal.
+</ExpandableDetail>
+
+## Key Engineering Decisions
+
+1. **Isolating real-time media from core business microservices:** Keeping Janus dedicated to WebRTC media transport allowed Java backend services to remain cleanly deployable without dropping active media streams during routine API releases.
+2. **Queue-backed post-call processing via RabbitMQ:** Offloading recording processing, audit persistence, and downstream notifications to RabbitMQ prevented slow third-party callbacks from backing up active call orchestration.
+3. **Columnar analytics in ClickHouse for session telemetry:** Storing high-volume event streams in ClickHouse enabled fast operational slicing across enterprise customers and failure categories without straining transactional OLTP databases.
+
+## Trade-offs
+
+- **SFU / Media Server vs. Pure Mesh P2P:** Introducing Janus adds media-server operational overhead and bandwidth cost, but provides server-side recording, consistent NAT traversal, and compliance visibility that pure browser-to-browser mesh cannot guarantee.
+- **Asynchronous post-call pipelines vs. synchronous completion:** Eventual consistency on post-call artifacts improves call-path resilience, requiring clear intermediate status states for downstream enterprise webhooks.
+
+## Challenges
+
+- Supporting mobile browsers across wide device capabilities and fluctuating 3G/4G connectivity in India.
+- Tracing intermittent call drops across client WebRTC stats, Janus handles, Kubernetes pods, and downstream microservices.
+- Scaling cleanly during sudden enterprise campaign spikes without degrading concurrent session stability.
+
+## Reliability and Scalability
+
+- Containerized workloads orchestrated with **Docker** and **Kubernetes** across **GCP** and **AWS**.
+- Decoupled microservice communication via **RabbitMQ** queues to absorb traffic bursts and isolate downstream failures.
+- Continuous operational visibility via **ClickHouse**, **Logstash**, **Kibana**, and **Metabase**.
+
+## Measurable Outcomes
+
+| Metric | Value | Scope / Attribution |
+| --- | --- | --- |
+| Daily Video KYC Calls | **100K+** | Platform scale supported at IDfy |
+| Concurrent Sessions | **7K+** | Peak concurrent WebRTC/Janus sessions supported |
+| Enterprise Adoption | **Dream11 (900+ RPS IPL) & Tier-1 Banks** | Served Dream11, Amex, Amazon Pay, HDFC Bank, PhonePe, Federal Bank |
+
+## Lessons Learned
+
+- In real-time systems, **signaling reliability and ICE/TURN diagnostics** are just as critical as backend API throughput.
+- Separating the media plane from business-logic microservices dramatically simplifies deployments, scaling, and incident containment.
+- High-cardinality event telemetry (like ClickHouse) turns production debugging from anecdote into measurable root-cause analysis.
+
+## Related Writing & Repositories
+
+- [Scaling Real-Time Video Communication Systems](/writing/scaling-real-time-video-communication-systems)
+- [Understanding Message Delivery, Retries, and Idempotency](/writing/message-delivery-retries-and-idempotency)
+- Practice prototype on GitHub: [thecaspian007/video-calling-app](https://github.com/thecaspian007/video-calling-app) *(personal WebRTC/Socket.IO simulation repo, separate from IDfy production systems)*
+

@@ -1,0 +1,144 @@
+---
+slug: "fishywatch"
+title: "FishyWatch — O'Reilly Architectural Katas"
+shortTitle: "FishyWatch — Architectural Katas"
+organization: "O'Reilly Architectural Katas (Team TechTitans)"
+role: "Software Architect (Team Member)"
+timeline: "April 2024"
+priority: 5
+featured: true
+categories:
+  - "Architecture and Design"
+  - "Distributed Systems"
+  - "Cloud Infrastructure"
+summary: "Global finalist (Top 8) architecture for FishyWatch—a distributed IoT, edge-sync, and analytics platform for remote aquaculture farms—documented with 16 Architecture Decision Records (ADRs)."
+problemStatement: "Design a globally scalable, fault-tolerant platform for fish farmers operating thousands of enclosures in remote areas with poor cellular connectivity, supporting real-time water-quality alerting, underwater camera insights, and future livestock expansion."
+contribution: "Co-architected the distributed microservices, polyglot database strategy, offline-capable IoT data acquisition protocols, and 16 formal ADRs as part of the 5-member Team TechTitans entry."
+keyOutcome: "Shortlisted among Top 8 teams globally in the semifinals and earned the highest jury and audience votes in the O'Reilly Architectural Katas 2024 finals."
+stack:
+  - "Microservices"
+  - "MQTT & MQTT-SN"
+  - "CoAP"
+  - "Edge Computing"
+  - "Time-Series DB"
+  - "SQL & NoSQL"
+  - "Data Warehouse"
+  - "Architecture Decision Records"
+metrics:
+  - label: "Competition Placement"
+    value: "Top 8 Finalist"
+    scope: "Competition"
+    note: "Shortlisted among top 8 global teams; highest jury & audience votes in finals."
+  - label: "Architecture Artifacts"
+    value: "16 ADRs"
+    scope: "Competition"
+    note: "Formal ADRs (ADR-000 through ADR-015) plus 7 SoftwareSystem specifications."
+relatedArticles:
+  - "message-delivery-retries-and-idempotency"
+relatedProjects:
+  - "enterprise-ai-saas"
+  - "real-time-video-kyc"
+githubUrl: "https://github.com/thecaspian007/FishyWatch-O-rielly-Katas-24"
+---
+
+## Overview
+
+In April 2024, I competed in the **O'Reilly Architectural Katas** alongside four fellow architects as **Team TechTitans** (Manas Chaturvedi, Saransh Jain, Shishir Kumar, Greeva Shah, and myself). Our team designed **FishyWatch**, a distributed monitoring, alerting, and harvest-analytics platform for global fish farming operations.
+
+Out of teams competing globally, Team TechTitans was shortlisted among the **Top 8 finalists** in the semifinals and received the **highest votes from both the jury and the audience** in the final round. All architectural diagrams, component specifications, and 16 Architecture Decision Records (ADRs) are published in our public repository.
+
+## Business Context
+
+The kata scenario centered on **Livestock Insights Incorporated**, a Scotland-headquartered company operating globally across commercial fish farms. Farms are partitioned into hundreds to over a thousand enclosures equipped with water-quality sensors (pH, temperature, salinity, dissolved oxygen) and underwater cameras monitoring fish size, activity, and parasite indicators.
+
+Farmers rely on timely threshold alerts to prevent stock loss, while executives and data scientists require cross-farm, multi-geography analytics to predict factors driving successful harvests—with an explicit requirement to expand later into cattle monitoring and aquarium health.
+
+## Problem Statement
+
+Architecting FishyWatch required balancing harsh physical constraints with enterprise analytics ambitions:
+
+1. **Remote, intermittent connectivity (TR1):** Offshore and remote fish farms frequently experience poor or absent cellular coverage, making cloud-only synchronous ingestion unusable.
+2. **Heterogeneous hardware and protocols (TR2):** Water sensors, underwater cameras, and edge gateways communicate over constrained networks as well as standard internet links.
+3. **Workload diversity:** Sub-second threshold alerting, high-frequency sensor time-series ingestion, structured farm configuration, and multi-farm analytical queries have incompatible storage access patterns.
+4. **Extensibility (TR4):** The domain model and UIs must generalize beyond fish enclosures to cattle and other livestock without rewriting core ingestion infrastructure.
+
+## System Requirements
+
+- **Business Requirements (BR1–BR8):** Multi-farm and multi-enclosure management; beta individual fish monitoring ("fish-ual recognition"); customizable farmer dashboards; threshold-based water and adverse-weather alerting; raw hardware data aggregation for harvest-prediction models; multi-species support; global cross-farm insights; and future cattle/hardware expansion.
+- **Technical Requirements (TR1–TR4):** Resilient operation in poor cellular connectivity; well-defined hardware-to-cloud transmission protocols; accessibility across rugged industrial harvest devices; and extensible domain architecture.
+- **Architecture Characteristics:** Responsiveness, Performance, Availability, Concurrency, Data Integrity, Security, and Scalability.
+
+## Architecture
+
+<ArchitectureDiagram variant="fishywatch" />
+
+### Software Systems Breakdown (Verified from Repository)
+
+1. **Data Acquisition & Edge Gateways (`data-acquisition.md`, `ADR-004`, `ADR-015`):** Interfaces with sensors and cameras using MQTT/TLS and HTTPS when online, and local MQTT-SN, CoAP, or custom binary protocols with local offline buffering and periodic sync when cellular links drop.
+2. **Data Fabric (`data-fabric.md`):** Normalizes, validates, and routes incoming telemetry across operational and analytical pipelines.
+3. **Core & Orchestrator (`core.md`, `orchestrator.md`):** Manages farms, enclosures, species metadata, user access, and service coordination.
+4. **Alerting (`alerting.md`, `ADR-005`):** Evaluates threshold breaches (pH, oxygen, weather warnings) to dispatch timely notifications.
+5. **Insights & MLOps (`insights.md`, `ml-ops.md`, `ADR-012`):** Powers customizable dashboards, global cross-farm insights, and closed-loop model training for harvest prediction and fish recognition.
+
+## My Role and Contributions
+
+As one of the five architects on **Team TechTitans**, I collaborated on defining the system boundaries, evaluating architecture styles (microservices vs. monolith in `ADR-000`), designing data acquisition and polyglot persistence strategies, and authoring and presenting the architectural trade-offs and ADRs to the O'Reilly jury.
+
+<Callout type="note" title="Verified Public Repository">
+Every architectural claim on this page maps directly to our public O'Reilly Architectural Katas repository (`FishyWatch-O-rielly-Katas-24`), including `ADRs/000`–`015` and `SoftwareSystems/*`. Note that FishyWatch is an architectural competition design—not a deployed production system.
+</Callout>
+
+## Technical Implementation
+
+### Key Architecture Decision Records (ADRs)
+
+<ExpandableDetail title="Selected ADRs from FishyWatch-O-rielly-Katas-24" subtitle="Traceable architectural decisions documented during the kata">
+- **ADR-000 — Architectural Approach:** Adopted a **microservices architecture** over a monolith so high-volume ingestion, real-time alerting, core management, and ML training workloads can scale and evolve independently.
+- **ADR-002 — Database Systems (Polyglot Persistence):**
+  - *Time-Series DB (InfluxDB / TimescaleDB):* High-frequency sensor telemetry.
+  - *Relational DB (PostgreSQL / MySQL):* Farm, user, and enclosure configuration.
+  - *NoSQL DB (MongoDB / Cassandra):* Flexible alert rules, thresholds, and event logs.
+  - *Data Warehouse (Snowflake / BigQuery):* Cross-farm historical aggregation and analytics.
+- **ADR-004 & ADR-015 — Data Acquisition & Communication Protocols:** Paired edge preprocessing with **MQTT over TCP/TLS** and **HTTPS** for connected paths, plus **MQTT-SN**, **CoAP**, and offline local buffering/sync for disconnected remote farms.
+</ExpandableDetail>
+
+## Key Engineering Decisions
+
+1. **Edge computing + offline-first sync (`ADR-004`, `ADR-015`):** Filtering camera/sensor streams at the edge and buffering locally avoids dropping critical telemetry during cellular blackouts while lowering backhaul bandwidth costs.
+2. **Polyglot persistence aligned to access patterns (`ADR-002`):** Separating time-series sensor writes from transactional farm metadata and analytical warehouse queries prevents heavy BI workloads from starving real-time alerting.
+3. **Microservices with explicit domain boundaries (`ADR-000`):** Isolating alerting, data acquisition, core management, and MLOps aligned well with independent scalability and future livestock expansion.
+
+## Trade-offs
+
+- **Polyglot database complexity vs. query efficiency:** Operating four distinct database paradigms optimizes each workload, at the explicit cost of cross-store synchronization, operational tooling, and team skill breadth.
+- **Multi-protocol edge support vs. implementation simplicity:** Supporting MQTT, HTTPS, MQTT-SN, CoAP, and offline sync accommodates diverse farm hardware and remote connectivity, while increasing protocol-adapter testing and maintenance surface area.
+- **Microservices overhead vs. modular monolith:** Distributed deployment adds inter-service communication latency and observability overhead, justified here by vastly different scaling profiles between IoT ingestion and ML pipelines.
+
+## Challenges
+
+- Balancing real-time alerting responsiveness with multi-hour offline buffering at remote sea enclosures.
+- Designing a core domain model (`ADR-003`) flexible enough for multi-species fish farms today and cattle/aquarium telemetry tomorrow without turning every schema into untyped JSON.
+
+## Reliability and Scalability
+
+- Edge buffering ensures zero telemetry loss during transient cellular outages.
+- Decoupled ingestion and data fabric layers absorb bursts across thousands of enclosures per farm.
+- Explicit data retention and purge policies (`ADR-011`) govern high-volume raw sensor and camera lifecycle costs.
+
+## Measurable Outcomes
+
+- **O'Reilly Architectural Katas 2024 Semifinals:** Top 8 global finalist out of international competing teams.
+- **O'Reilly Architectural Katas 2024 Finals:** Highest votes from both the judging jury and the live audience.
+- **Public Artifacts:** 16 structured ADRs (`ADR-000` to `ADR-015`), 7 `SoftwareSystems` specs, high-level architecture diagrams, and sequence diagrams.
+
+## Lessons Learned
+
+- Formal **Architecture Decision Records (ADRs)** force a team to articulate *consequences and downsides*, not just list buzzword technologies.
+- Designing for **connectivity failure first** (edge buffering, lightweight protocols like MQTT-SN/CoAP) shapes every downstream data-fabric and alerting guarantee.
+- Communicating architecture visually—separating system context, data flow, and trade-offs—matters just as much as the underlying technical choices.
+
+## Related Resources
+
+- Public Repository: [thecaspian007/FishyWatch-O-rielly-Katas-24](https://github.com/thecaspian007/FishyWatch-O-rielly-Katas-24)
+- Related Reading: [Understanding Message Delivery, Retries, and Idempotency](/writing/message-delivery-retries-and-idempotency)
+
