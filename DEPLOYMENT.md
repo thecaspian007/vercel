@@ -167,7 +167,7 @@ git push -u origin main
   1. Create `src/content/writing/<slug>.mdx` with frontmatter (`slug`, `title`, `summary`, `publishedAt`, `readingTime`, `tags`, `relatedProjects`, `featured`).
   2. If promoting a topic from `src/content/data/planned-writing.ts`, remove its entry from `plannedArticles`.
 - **Add architecture diagrams:**
-  - Use `<MermaidDiagram title="..." caption="..." chart={`...`} />` directly inside any `.mdx` file, or add a custom SVG variant in `src/components/diagrams/ArchitectureDiagrams.tsx`.
+  - Use `<MermaidDiagram title="..." caption="..." chart='...' />` directly inside any `.mdx` file, or add a custom SVG variant in `src/components/diagrams/ArchitectureDiagrams.tsx`.
 - **Update skills, experience, achievements, or bio:**
   - Skills: `src/content/data/skills.ts`
   - Experience & Achievements: `src/content/data/experience.ts`

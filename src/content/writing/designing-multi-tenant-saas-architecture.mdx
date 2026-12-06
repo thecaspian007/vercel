@@ -44,7 +44,7 @@ The most common source of cross-tenant bugs is implicit or leaked tenant state: 
 <MermaidDiagram
   title="End-to-End Tenant Context Propagation"
   caption="Verified tenant context binds at the request edge, clears on thread completion, and serializes explicitly into asynchronous queues."
-  chart={`
+  chart='
 sequenceDiagram
   participant Client as Client / Browser
   participant Filter as Auth & Tenant Filter
@@ -61,7 +61,7 @@ sequenceDiagram
   Filter->>Filter: Clear thread-local context on response
   Queue->>Worker: Deliver message with tenant attributes
   Worker->>Worker: Re-bind TenantContext, execute, then clear
-  `}
+  '
 />
 
 ### Handling Multi-Org and Sandbox Switching
@@ -77,14 +77,14 @@ When a single user identity can switch between multiple customer organizations o
 <MermaidDiagram
   title="Layered Multi-Tenant Request Guard"
   caption="Separating fast-path Redis rate limiting from plan entitlement checks and asynchronous usage metering."
-  chart={`
+  chart='
 flowchart LR
   Req["Incoming Request"] --> Auth["Auth & Membership Check"]
   Auth --> Ent["Plan Entitlement Check<br/>(Trial / Starter / Enterprise)"]
   Ent --> RL["Redis Per-Tenant Rate Limit"]
   RL --> App["Domain Service + Scoped Queries"]
   App --> Usage["Async Usage Event (SQS / Queue)"]
-  `}
+  '
 />
 
 When Trial, Starter, and Enterprise tiers share compute and downstream AI/LLM quotas:

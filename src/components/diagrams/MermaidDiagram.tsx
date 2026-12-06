@@ -4,20 +4,25 @@ import { useEffect, useId, useState } from "react";
 import { useTheme } from "@/components/theme/ThemeProvider";
 
 interface MermaidDiagramProps {
-  chart: string;
+  chart?: string;
   caption?: string;
   title?: string;
 }
 
-export function MermaidDiagram({ chart, caption, title }: MermaidDiagramProps) {
+export function MermaidDiagram({
+  chart = "",
+  caption,
+  title,
+}: MermaidDiagramProps) {
   const { theme, mounted } = useTheme();
   const rawId = useId();
   const safeId = `mermaid-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [svg, setSvg] = useState<string>("");
   const [error, setError] = useState<boolean>(false);
+  const normalizedChart = chart.replace(/\\n/g, "\n").trim();
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || !normalizedChart) return;
     let cancelled = false;
 
     async function renderChart() {
@@ -33,7 +38,7 @@ export function MermaidDiagram({ chart, caption, title }: MermaidDiagramProps) {
 
         const { svg: renderedSvg } = await mermaid.render(
           `${safeId}-${theme}`,
-          chart.trim()
+          normalizedChart
         );
         if (!cancelled) {
           setSvg(renderedSvg);
@@ -50,7 +55,7 @@ export function MermaidDiagram({ chart, caption, title }: MermaidDiagramProps) {
     return () => {
       cancelled = true;
     };
-  }, [chart, theme, mounted, safeId]);
+  }, [normalizedChart, theme, mounted, safeId]);
 
   return (
     <figure className="my-7 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--diagram-bg)]">
@@ -67,7 +72,7 @@ export function MermaidDiagram({ chart, caption, title }: MermaidDiagramProps) {
           />
         ) : (
           <pre className="m-0 overflow-x-auto rounded bg-[var(--bg-code)] p-3 font-mono text-xs text-[var(--text-secondary)]">
-            {chart.trim()}
+            {normalizedChart}
           </pre>
         )}
       </div>
@@ -79,4 +84,3 @@ export function MermaidDiagram({ chart, caption, title }: MermaidDiagramProps) {
     </figure>
   );
 }
-

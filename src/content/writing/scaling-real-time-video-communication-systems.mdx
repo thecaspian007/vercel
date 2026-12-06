@@ -38,7 +38,7 @@ A common early mistake in WebRTC applications is coupling business workflow logi
 <MermaidDiagram
   title="Control Plane vs. Media Plane Separation"
   caption="Backend microservices own authentication and session state; the media server owns real-time RTP forwarding and recording."
-  chart={`
+  chart='
 flowchart TB
   subgraph Clients
     U1["Participant A (Browser / Mobile)"]
@@ -62,7 +62,7 @@ flowchart TB
   U2 <-- "SRTP Media" --> SFU
   U1 -. "Fallback Relay" .- TURN
   TURN -.-> SFU
-  `}
+  '
 />
 
 ## Why SFU Architecture Beats Pure P2P Mesh for Enterprise Platforms
@@ -89,7 +89,7 @@ Browsers crash, mobile users switch from Wi-Fi to 4G mid-call, and tabs close wi
 <MermaidDiagram
   title="Session State Lifecycle & Reconnect Boundary"
   caption="Guarding transitions prevents stale sockets from corrupting completed sessions while giving mobile clients a bounded reconnect window."
-  chart={`
+  chart='
 stateDiagram-v2
   [*] --> Created
   Created --> Signaling: Participants join
@@ -100,7 +100,7 @@ stateDiagram-v2
   Active --> Completed: Explicit hang-up / finish
   Completed --> PostProcessing: Publish async recording & review event
   Failed --> PostProcessing: Persist failure telemetry
-  `}
+  '
 />
 
 1. **Distinguish transient reconnects from terminal hang-ups:** Use bounded grace periods (combining signaling heartbeats with WebRTC `disconnected` vs. `failed` states) before terminating a session.

@@ -109,7 +109,7 @@ Exact Janus cluster sizing, proprietary agent-call allocation heuristics, and in
 <MermaidDiagram
   title="High-Level Session & Post-Call Event Lifecycle"
   caption="Signaling establishes the WebRTC session via Janus while RabbitMQ decouples post-call verification and analytics."
-  chart={`
+  chart='
 sequenceDiagram
   participant Client as Customer & Agent Browsers
   participant API as Java Signaling & Session Service
@@ -125,7 +125,7 @@ sequenceDiagram
   Client->>API: Call ended / disconnect event
   API->>MQ: Publish SessionCompleted event
   MQ->>Ops: Trigger recording, review & ClickHouse ingestion
-  `}
+  '
 />
 
 ### Observability & Production Telemetry

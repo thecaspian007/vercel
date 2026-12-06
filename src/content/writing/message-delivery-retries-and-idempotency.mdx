@@ -47,7 +47,7 @@ Reversing the order (publish first, then commit) has the opposite bug: the datab
 <MermaidDiagram
   title="Transactional Outbox Pattern"
   caption="Persist domain state and the outgoing event atomically in one local transaction, then relay asynchronously."
-  chart={`
+  chart='
 sequenceDiagram
   participant API as Backend Service
   participant DB as Relational DB (State + Outbox Table)
@@ -61,7 +61,7 @@ sequenceDiagram
   Relay->>DB: Read unpublished outbox rows
   Relay->>Broker: Publish event (with unique eventId)
   Relay->>DB: Mark outbox row published
-  `}
+  '
 />
 
 Because the relay itself operates with at-least-once semantics, downstream consumers **still** must be idempotent.
@@ -75,7 +75,7 @@ Instead, idempotency should be enforced **atomically inside the same local trans
 <MermaidDiagram
   title="Idempotent Consumer, Backoff & Dead-Letter Flow"
   caption="Separating duplicate suppression from transient backoff retries and poison-message isolation."
-  chart={`
+  chart='
 flowchart TD
   Msg["Incoming Message (eventId)"] --> Guard{"Atomic Idempotency Check<br/>(Unique Constraint / State Guard)"}
   Guard -- "Already processed" --> AckDup["ACK Safely (No-op)"]
@@ -85,7 +85,7 @@ flowchart TD
   RetryCheck -- "Yes" --> Backoff["Requeue with Exponential Backoff + Jitter"]
   RetryCheck -- "No" --> DLQ["Route to Dead-Letter Queue (DLQ)"]
   Work -- "Permanent / Schema Error" --> DLQ
-  `}
+  '
 />
 
 ## Bounded Retries, Exponential Backoff, and Jitter

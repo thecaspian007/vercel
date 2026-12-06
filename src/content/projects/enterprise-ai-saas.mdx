@@ -124,7 +124,7 @@ In a tiered SaaS model (Trial, Starter, Enterprise), different capabilities requ
 <MermaidDiagram
   title="Conceptual Connector Sync & Vector Indexing Flow"
   caption="Asynchronous pipeline decoupling external SaaS rate limits from interactive platform latency."
-  chart={`
+  chart='
 flowchart LR
   A["External SaaS APIs<br/>(Salesforce, Gong, Confluence, etc.)"] --> B["Sync Scheduler / Webhooks"]
   B --> C["Amazon SQS / SNS"]
@@ -132,7 +132,7 @@ flowchart LR
   D --> E["Chunking & Metadata Tagging<br/>(Tenant ID + ACLs)"]
   E --> F["Embedding Pipeline"]
   F --> G["Vector Index + Document Store"]
-  `}
+  '
 />
 
 Separating extraction from normalization and embedding lets each stage scale independently and retry safely when an upstream connector throttles requests or an embedding endpoint experiences transient errors.

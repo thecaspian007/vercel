@@ -91,7 +91,7 @@ Expanding review capacity from ~2K to 25K/day and cutting turnaround from ~2 day
 <MermaidDiagram
   title="Review Task State Machine (Conceptual)"
   caption="Explicit state transitions prevent double-assignment and make stalled tasks observable."
-  chart={`
+  chart='
 stateDiagram-v2
   [*] --> CallCompleted
   CallCompleted --> PreCheckQueued: Publish RabbitMQ event
@@ -102,7 +102,7 @@ stateDiagram-v2
   ReadyForReview --> UnderReview: Assigned to reviewer
   UnderReview --> Approved: Compliance verified
   UnderReview --> Rejected: Compliance failed
-  `}
+  '
 />
 
 <ExpandableDetail title="Deep Dive: Avoiding Duplicate Work & Stalled Tasks in Queue Workflows" subtitle="Idempotency and state guards in asynchronous compliance pipelines">
