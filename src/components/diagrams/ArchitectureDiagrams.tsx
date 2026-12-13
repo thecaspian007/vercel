@@ -2,6 +2,8 @@ import React from "react";
 
 export type DiagramVariant =
   | "enterprise-ai-saas"
+  | "sifthub-agentcore-autofill"
+  | "sifthub-conversation-snapshots"
   | "real-time-video-kyc"
   | "rbi-review-workflow"
   | "custom-domain-infrastructure"
@@ -278,6 +280,209 @@ export function ArchitectureDiagram({
     );
   }
 
+  if (variant === "sifthub-agentcore-autofill") {
+    return (
+      <DiagramFrame
+        title="Conceptual Architecture · Vendor-Portal-Agnostic Questionnaire Autofill"
+        caption={
+          caption ??
+          "Stateful autofill loop combining Amazon Bedrock AgentCore page classification, LLM question extraction and answer generation, and tenant-scoped RAG over 20+ SaaS integrations."
+        }
+        legend={[
+          { label: "Agentic Control", tone: "core" },
+          { label: "Sync & Retrieval", tone: "async" },
+          { label: "Knowledge Index", tone: "data" },
+          { label: "External Portals / SaaS", tone: "external" },
+        ]}
+      >
+        <svg
+          viewBox="0 0 820 290"
+          className="h-auto w-full min-w-[640px]"
+          role="img"
+          aria-label="Conceptual architecture of vendor-portal-agnostic questionnaire autofill using Amazon Bedrock AgentCore"
+        >
+          <SvgArrowDefs id="arr-ac" />
+
+          <NodeBox
+            x={16}
+            y={40}
+            w={165}
+            h={72}
+            title="50+ Vendor Portals"
+            subtitle="Multi-Tab · Multi-Page Forms"
+            tone="external"
+          />
+          <NodeBox
+            x={225}
+            y={32}
+            w={195}
+            h={88}
+            title="AgentCore Classifier"
+            subtitle="Page Classification · Stateful Loop"
+            tone="core"
+          />
+          <NodeBox
+            x={465}
+            y={32}
+            w={175}
+            h={88}
+            title="Question & Answer LLM"
+            subtitle="Extraction · Grounded Drafting"
+            tone="core"
+          />
+          <NodeBox
+            x={675}
+            y={44}
+            w={130}
+            h={64}
+            title="Autofill State"
+            subtitle="Tabs · Sections · Progress"
+            tone="data"
+          />
+
+          <NodeBox
+            x={16}
+            y={188}
+            w={165}
+            h={72}
+            title="20+ SaaS Sources"
+            subtitle="Salesforce · Confluence · Gong"
+            tone="external"
+          />
+          <NodeBox
+            x={225}
+            y={188}
+            w={195}
+            h={72}
+            title="Connector Ingestion"
+            subtitle="SQS · SNS · Normalization"
+            tone="async"
+          />
+          <NodeBox
+            x={465}
+            y={188}
+            w={175}
+            h={72}
+            title="Tenant RAG Retrieval"
+            subtitle="Embeddings · Vector Search"
+            tone="data"
+          />
+          <NodeBox
+            x={675}
+            y={188}
+            w={130}
+            h={72}
+            title="Guardrails & ACL"
+            subtitle="Tenant Isolation"
+            tone="core"
+          />
+
+          <g stroke="var(--diagram-stroke)" strokeWidth="1.2" fill="none" markerEnd="url(#arr-ac)">
+            <path d="M 181 76 H 223" />
+            <path d="M 420 76 H 463" />
+            <path d="M 640 76 H 673" />
+            <path d="M 740 108 V 148 H 322 V 122" />
+            <path d="M 181 224 H 223" />
+            <path d="M 420 224 H 463" />
+            <path d="M 640 224 H 673" />
+            <path d="M 552 188 V 122" />
+          </g>
+        </svg>
+      </DiagramFrame>
+    );
+  }
+
+  if (variant === "sifthub-conversation-snapshots") {
+    return (
+      <DiagramFrame
+        title="Conceptual Architecture · Conversation Sharing & Immutable Snapshots"
+        caption={
+          caption ??
+          "Snapshot creation and read-only fork architecture isolating live AI chats from shared links using RBAC, idempotency keys, and optimistic locking."
+        }
+        legend={[
+          { label: "API / Concurrency Guard", tone: "core" },
+          { label: "Storage / Snapshots", tone: "data" },
+          { label: "Clients / Viewers", tone: "external" },
+        ]}
+      >
+        <svg
+          viewBox="0 0 820 260"
+          className="h-auto w-full min-w-[640px]"
+          role="img"
+          aria-label="Conceptual architecture for AI conversation sharing and immutable versioned snapshots"
+        >
+          <SvgArrowDefs id="arr-snap" />
+
+          <NodeBox
+            x={16}
+            y={42}
+            w={155}
+            h={64}
+            title="Workspace Author"
+            subtitle="Live AI Chat Session"
+            tone="external"
+          />
+          <NodeBox
+            x={215}
+            y={32}
+            w={195}
+            h={84}
+            title="Share & Snapshot API"
+            subtitle="RBAC · Idempotency · Version Check"
+            tone="core"
+          />
+          <NodeBox
+            x={455}
+            y={32}
+            w={175}
+            h={84}
+            title="Snapshot Store"
+            subtitle="Immutable Versioned Copy"
+            tone="data"
+          />
+          <NodeBox
+            x={665}
+            y={42}
+            w={140}
+            h={64}
+            title="Shared Link Viewer"
+            subtitle="Public / Private / Client"
+            tone="external"
+          />
+
+          <NodeBox
+            x={215}
+            y={158}
+            w={195}
+            h={68}
+            title="Optimistic Lock Guard"
+            subtitle="Version Token · Race Prevention"
+            tone="core"
+          />
+          <NodeBox
+            x={455}
+            y={158}
+            w={175}
+            h={68}
+            title="Read-Only Fork"
+            subtitle="Isolated Tenant Context"
+            tone="data"
+          />
+
+          <g stroke="var(--diagram-stroke)" strokeWidth="1.2" fill="none" markerEnd="url(#arr-snap)">
+            <path d="M 171 74 H 213" />
+            <path d="M 410 74 H 453" />
+            <path d="M 630 74 H 663" />
+            <path d="M 312 116 V 156" />
+            <path d="M 410 192 H 453" />
+            <path d="M 542 116 V 156" />
+          </g>
+        </svg>
+      </DiagramFrame>
+    );
+  }
+
   if (variant === "real-time-video-kyc") {
     return (
       <DiagramFrame
@@ -392,7 +597,7 @@ export function ArchitectureDiagram({
         title="Conceptual Workflow · High-Throughput RBI Video KYC Review Pipeline"
         caption={
           caption ??
-          "Queue-driven review pipeline transitioning KYC sessions from manual 2-day backlogs (2K/day) to automated pre-validation, prioritized routing, and sub-5-minute turnaround (25K/day capacity)."
+          "Queue-driven review pipeline transitioning KYC sessions from manual 2-day backlogs (2K/day) to automated pre-validation, prioritized routing, and sub-60-second turnaround (80K/day capacity)."
         }
         legend={[
           { label: "Orchestration / Rules", tone: "core" },
@@ -441,7 +646,7 @@ export function ArchitectureDiagram({
             w={188}
             h={64}
             title="Reviewer Queue"
-            subtitle="Priority Routing · <5m SLA"
+            subtitle="Priority Routing · <60s SLA"
             tone="core"
           />
           <NodeBox

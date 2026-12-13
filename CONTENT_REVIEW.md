@@ -32,8 +32,8 @@ This document tracks every placeholder, external limitation, and detail that req
 - **TODO / Confirm:** Are you comfortable naming Amex, Amazon Pay, HDFC Bank, PhonePe, and Federal Bank publicly on your portfolio, or would you prefer anonymized descriptions (e.g., "Tier-1 Indian banks and fintechs")? (Currently included per your specification.)
 - **TODO / Confirm:** Confirm the exact division of responsibilities you personally owned across WebRTC signaling, Janus integration, RabbitMQ workflows, and ClickHouse/Logstash observability.
 
-### C. IDfy — RBI Video KYC Review Workflow (`/work/rbi-review-workflow`)
-- **TODO / Confirm:** Confirm the timeline range (`2022 – 2024` is used broadly within your IDfy tenure) and whether you want to specify your exact individual contribution to the 2K → 25K capacity and 2 days → <5 minutes turnaround gains.
+### C. IDfy: RBI Video KYC Review Workflow (`/work/rbi-review-workflow`)
+- **Resolved:** Aligned to your updated resume (`2,000 to 80,000` daily reviews, `<60 seconds` turnaround). Confirm if you want any additional team/individual attribution split.
 
 ### D. IDfy — Custom Domain Infrastructure (`/work/custom-domain-infrastructure`)
 - **TODO / Confirm:** Confirm whether TLS automation used Kubernetes `cert-manager` (ACME/Let's Encrypt) or managed cloud certificates, and which cloud ingress controller (e.g., NGINX Ingress, AWS ALB, GKE Ingress) was used—if safe to share.
@@ -41,7 +41,7 @@ This document tracks every placeholder, external limitation, and detail that req
 
 ### E. Achievements & Hackathons (`/about` and `/work`)
 - **IDfy Bigg Hack — PII Data Vault Winner:** Currently described at a high level without inventing implementation details. Add a 2–3 sentence summary of the architecture/tech stack if you want it featured more prominently.
-- **AWS Certification Training:** Confirm whether this was training completion or a specific active AWS certification credential (name/year/badge link) so it is phrased accurately.
+- **AWS Technical Essentials:** Updated to the exact verified title (`AWS Technical Essentials`) from your resume.
 - **15 GCP Skill Badges:** Add your Google Cloud Skills Boost public profile URL if you would like recruiters to verify the badges directly.
 
 ### F. Production Domain & Canonical URL

@@ -9,9 +9,14 @@ export const skillDomains: SkillDomain[] = [
     working: [
       "Python",
       "FastAPI",
+      "Go (Gin)",
       "Elixir",
       "Phoenix",
+      "Node.js (Express.js)",
       "GraphQL",
+      "Graph SDKs",
+      "OAuth 2.0",
+      "JWT",
       "Firebase",
       "ngrok",
       "Nginx",
@@ -27,7 +32,7 @@ export const skillDomains: SkillDomain[] = [
       "Asynchronous Processing",
       "Distributed Workflows",
     ],
-    working: ["Kafka", "RabbitMQ", "Amazon SQS", "Amazon SNS"],
+    working: ["Kafka", "RabbitMQ", "Amazon SQS", "Amazon SNS", "SendGrid"],
   },
   {
     domain: "Databases",
@@ -40,8 +45,30 @@ export const skillDomains: SkillDomain[] = [
     domain: "Cloud and Infrastructure",
     description:
       "Deploying and operating containerized microservices, serverless glue, ingress routing, and managed cloud resources.",
-    primary: ["AWS", "Kubernetes", "Docker", "AWS EKS", "EC2", "S3", "RDS", "IAM"],
-    working: ["Lambda", "CloudWatch", "GCP", "GCP GKE", "Cloud Run", "Pub/Sub", "Azure"],
+    primary: [
+      "AWS",
+      "Kubernetes",
+      "Docker",
+      "AWS EKS",
+      "EC2",
+      "S3",
+      "RDS",
+      "IAM",
+      "API Gateway",
+    ],
+    working: [
+      "Lambda",
+      "CloudWatch",
+      "GCP",
+      "GCP GKE",
+      "Compute Engine",
+      "Cloud Run",
+      "Pub/Sub",
+      "Azure",
+      "ArgoCD",
+      "GitHub Actions",
+      "GitLab CI",
+    ],
   },
   {
     domain: "Observability",
@@ -54,7 +81,7 @@ export const skillDomains: SkillDomain[] = [
     domain: "AI Engineering",
     description:
       "Applied AI backend engineering: ingestion, chunking, embedding pipelines, retrieval quality, and agentic orchestration.",
-    primary: ["LLMs", "RAG", "Embeddings", "AWS Bedrock"],
+    primary: ["LLMs", "RAG", "Embeddings", "AWS Bedrock", "Amazon Bedrock AgentCore"],
     working: ["LangGraph", "MCP", "Langfuse", "Prompt Engineering", "Agentic Workflows"],
   },
   {
@@ -71,4 +98,3 @@ export const skillDomains: SkillDomain[] = [
     working: ["CI/CD", "Production Debugging"],
   },
 ];
-

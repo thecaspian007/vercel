@@ -35,7 +35,7 @@ Most B2B backends navigate three primary persistence topologies, balancing opera
 | **Shared DB, Separate Schemas** | Medium | Medium (shared connection pools & CPU) | Moderate enterprise counts with compliance separation |
 | **Database / Cluster per Tenant (Physical)** | High | Low | Strict regulated enterprise tiers or dedicated VPC deployments |
 
-In practice, many production platforms start with **logical isolation** across core operational stores—pairing composite indexes led by the tenant key with strict middleware and repository guards—and selectively layer physical isolation (dedicated object storage prefixes, vector namespaces, or isolated clusters) when enterprise compliance or throughput profiles demand it.
+In practice, many production platforms start with **logical isolation** across core operational stores (pairing composite indexes led by the tenant key with strict middleware and repository guards) and selectively layer physical isolation (dedicated object storage prefixes, vector namespaces, or isolated clusters) when enterprise compliance or throughput profiles demand it.
 
 ## Propagating Tenant Context Across Sync and Async Boundaries
 
@@ -99,7 +99,7 @@ Three subtle areas frequently trip up multi-tenant engineering teams:
 
 - **Namespaced Caches:** Never key shared Redis caches solely by resource identifier. Prefix every cache entry with both tenant and organization/sandbox identifiers so context switches never serve stale permissions or cross-tenant payloads.
 - **External Sharing & Immutable Snapshots:** When tenants share reports or AI workspaces externally with prospects or clients, bind shared links to immutable point-in-time snapshots with explicit viewer scopes rather than live mutable workspace queries.
-- **AI / Vector Retrieval:** Tenant and access-control metadata filters must be enforced directly inside the vector search query or before chunks reach a language model—never rely on prompt instructions for tenant isolation.
+- **AI / Vector Retrieval:** Tenant and access-control metadata filters must be enforced directly inside the vector search query or before chunks reach a language model; never rely on prompt instructions for tenant isolation.
 
 ## Key Takeaways
 

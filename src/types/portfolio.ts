@@ -109,6 +109,7 @@ export interface AdditionalProject {
   context: string;
   description: string;
   stack: string[];
+  image?: string;
   githubUrl?: string;
   caseStudySlug?: string;
   note?: string;

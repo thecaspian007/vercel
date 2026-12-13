@@ -1,17 +1,17 @@
 ---
 slug: "fishywatch"
-title: "FishyWatch — O'Reilly Architectural Katas"
-shortTitle: "FishyWatch — Architectural Katas"
+title: "FishyWatch: O'Reilly Architectural Katas"
+shortTitle: "FishyWatch (Architectural Katas)"
 organization: "O'Reilly Architectural Katas (Team TechTitans)"
 role: "Software Architect (Team Member)"
 timeline: "April 2024"
-priority: 5
+priority: 7
 featured: true
 categories:
   - "Architecture and Design"
   - "Distributed Systems"
   - "Cloud Infrastructure"
-summary: "Global finalist (Top 8) architecture for FishyWatch—a distributed IoT, edge-sync, and analytics platform for remote aquaculture farms—documented with 16 Architecture Decision Records (ADRs)."
+summary: "Global finalist (Top 8) architecture for FishyWatch, a distributed IoT, edge-sync, and analytics platform for remote aquaculture farms documented with 16 Architecture Decision Records (ADRs)."
 problemStatement: "Design a globally scalable, fault-tolerant platform for fish farmers operating thousands of enclosures in remote areas with poor cellular connectivity, supporting real-time water-quality alerting, underwater camera insights, and future livestock expansion."
 contribution: "Co-architected the distributed microservices, polyglot database strategy, offline-capable IoT data acquisition protocols, and 16 formal ADRs as part of the 5-member Team TechTitans entry."
 keyOutcome: "Shortlisted among Top 8 teams globally in the semifinals and earned the highest jury and audience votes in the O'Reilly Architectural Katas 2024 finals."
@@ -51,7 +51,7 @@ Out of teams competing globally, Team TechTitans was shortlisted among the **Top
 
 The kata scenario centered on **Livestock Insights Incorporated**, a Scotland-headquartered company operating globally across commercial fish farms. Farms are partitioned into hundreds to over a thousand enclosures equipped with water-quality sensors (pH, temperature, salinity, dissolved oxygen) and underwater cameras monitoring fish size, activity, and parasite indicators.
 
-Farmers rely on timely threshold alerts to prevent stock loss, while executives and data scientists require cross-farm, multi-geography analytics to predict factors driving successful harvests—with an explicit requirement to expand later into cattle monitoring and aquarium health.
+Farmers rely on timely threshold alerts to prevent stock loss, while executives and data scientists require cross-farm, multi-geography analytics to predict factors driving successful harvests, with an explicit requirement to expand later into cattle monitoring and aquarium health.
 
 ## Problem Statement
 
@@ -85,7 +85,7 @@ Architecting FishyWatch required balancing harsh physical constraints with enter
 As one of the five architects on **Team TechTitans**, I collaborated on defining the system boundaries, evaluating architecture styles (microservices vs. monolith in `ADR-000`), designing data acquisition and polyglot persistence strategies, and authoring and presenting the architectural trade-offs and ADRs to the O'Reilly jury.
 
 <Callout type="note" title="Verified Public Repository">
-Every architectural claim on this page maps directly to our public O'Reilly Architectural Katas repository (`FishyWatch-O-rielly-Katas-24`), including `ADRs/000`–`015` and `SoftwareSystems/*`. Note that FishyWatch is an architectural competition design—not a deployed production system.
+Every architectural claim on this page maps directly to our public O'Reilly Architectural Katas repository (`FishyWatch-O-rielly-Katas-24`), including `ADRs/000`–`015` and `SoftwareSystems/*`. Note that FishyWatch is an architectural competition design, not a deployed production system.
 </Callout>
 
 ## Technical Implementation
@@ -93,13 +93,13 @@ Every architectural claim on this page maps directly to our public O'Reilly Arch
 ### Key Architecture Decision Records (ADRs)
 
 <ExpandableDetail title="Selected ADRs from FishyWatch-O-rielly-Katas-24" subtitle="Traceable architectural decisions documented during the kata">
-- **ADR-000 — Architectural Approach:** Adopted a **microservices architecture** over a monolith so high-volume ingestion, real-time alerting, core management, and ML training workloads can scale and evolve independently.
-- **ADR-002 — Database Systems (Polyglot Persistence):**
+- **ADR-000 (Architectural Approach):** Adopted a **microservices architecture** over a monolith so high-volume ingestion, real-time alerting, core management, and ML training workloads can scale and evolve independently.
+- **ADR-002 (Database Systems / Polyglot Persistence):**
   - *Time-Series DB (InfluxDB / TimescaleDB):* High-frequency sensor telemetry.
   - *Relational DB (PostgreSQL / MySQL):* Farm, user, and enclosure configuration.
   - *NoSQL DB (MongoDB / Cassandra):* Flexible alert rules, thresholds, and event logs.
   - *Data Warehouse (Snowflake / BigQuery):* Cross-farm historical aggregation and analytics.
-- **ADR-004 & ADR-015 — Data Acquisition & Communication Protocols:** Paired edge preprocessing with **MQTT over TCP/TLS** and **HTTPS** for connected paths, plus **MQTT-SN**, **CoAP**, and offline local buffering/sync for disconnected remote farms.
+- **ADR-004 & ADR-015 (Data Acquisition & Communication Protocols):** Paired edge preprocessing with **MQTT over TCP/TLS** and **HTTPS** for connected paths, plus **MQTT-SN**, **CoAP**, and offline local buffering/sync for disconnected remote farms.
 </ExpandableDetail>
 
 ## Key Engineering Decisions
@@ -135,7 +135,7 @@ Every architectural claim on this page maps directly to our public O'Reilly Arch
 
 - Formal **Architecture Decision Records (ADRs)** force a team to articulate *consequences and downsides*, not just list buzzword technologies.
 - Designing for **connectivity failure first** (edge buffering, lightweight protocols like MQTT-SN/CoAP) shapes every downstream data-fabric and alerting guarantee.
-- Communicating architecture visually—separating system context, data flow, and trade-offs—matters just as much as the underlying technical choices.
+- Communicating architecture visually (separating system context, data flow, and trade-offs) matters just as much as the underlying technical choices.
 
 ## Related Resources
 

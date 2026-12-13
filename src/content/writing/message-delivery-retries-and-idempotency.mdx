@@ -40,7 +40,7 @@ A classic distributed-systems bug happens when a service updates its database an
 
 1. Database transaction commits.
 2. Process crashes or the broker times out before the publish succeeds.
-3. Downstream workflows never start—leaving the system permanently out of sync.
+3. Downstream workflows never start, leaving the system permanently out of sync.
 
 Reversing the order (publish first, then commit) has the opposite bug: the database commit can roll back after downstream consumers have already acted on the event.
 
@@ -97,7 +97,7 @@ Not every failure should trigger an immediate retry:
 
 ## Operational Checklist for Production Queues
 
-1. **Always bound maximum retry counts** before dead-lettering—unbounded retries turn a single bad payload into an infinite CPU and cost loop.
+1. **Always bound maximum retry counts** before dead-lettering; unbounded retries turn a single bad payload into an infinite CPU and cost loop.
 2. **Alert on DLQ depth and oldest-message age**, not only on consumer pod restarts.
 3. **Design DLQ replay safely:** When every consumer is idempotent, replaying repaired DLQ messages back into the main queue becomes a predictable recovery step.
 4. **Propagate correlation IDs** from the producer into message headers so logs trace seamlessly across asynchronous hops.

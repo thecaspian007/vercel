@@ -5,16 +5,16 @@ shortTitle: "RBI Video KYC Review Workflow"
 organization: "IDfy"
 role: "Software Engineer / Senior Software Engineer"
 timeline: "2022 – 2024 (IDfy)"
-priority: 3
+priority: 5
 featured: true
 categories:
   - "Backend Engineering"
   - "Distributed Systems"
   - "Architecture and Design"
-summary: "Automated, queue-driven compliance review pipeline that helped scale daily Video KYC review capacity from ~2,000 to 25,000 reviews and cut turnaround time from ~2 days to under 5 minutes."
-problemStatement: "Manual, poorly batched Video KYC compliance review workflows created multi-day backlogs (~2 days turnaround) and capped daily operational capacity at ~2,000 reviews, delaying customer onboarding for regulated financial enterprises."
-contribution: "Contributed to backend workflow automation, asynchronous queue-based processing, state-machine reliability, error handling, and operational telemetry pipelines."
-keyOutcome: "Team and engineering improvements expanded daily review capacity from ~2K to 25K reviews/day (12.5×) and reduced turnaround time from ~2 days to under 5 minutes."
+summary: "Automated, queue-driven compliance review pipeline that scaled daily Video KYC review capacity from 2,000 to 80,000 reviews and cut turnaround time from 2 days to under 60 seconds while meeting RBI compliance."
+problemStatement: "Manual, poorly batched Video KYC compliance review workflows created multi-day backlogs (2 days turnaround) and capped daily operational capacity at ~2,000 reviews, delaying customer onboarding for regulated financial enterprises."
+contribution: "Optimized the post-call reviewer workflow system and event-driven pipeline with automated pre-validation, queue-based processing, state-machine reliability, and audit traceability."
+keyOutcome: "Expanded daily review capacity from 2,000 to 80,000 daily reviews (40×) and reduced turnaround time from 2 days to under 60 seconds while meeting RBI compliance."
 stack:
   - "Java"
   - "Microservices"
@@ -24,11 +24,11 @@ stack:
   - "Kubernetes"
 metrics:
   - label: "Daily Review Capacity"
-    value: "2K → 25K"
+    value: "2K → 80K"
     scope: "Operational Impact"
-    note: "Team & engineering workflow transformation (~12.5× capacity expansion)."
+    note: "40× daily review capacity expansion via event-driven workflow automation."
   - label: "Review Turnaround Time"
-    value: "~2 days → <5 min"
+    value: "2 days → <60s"
     scope: "Operational Impact"
     note: "End-to-end compliance review latency improvement."
 relatedArticles:
@@ -41,15 +41,15 @@ placeholderNotice: "Exact breakdown of manual vs. automated rule percentages and
 
 ## Overview
 
-In regulated RBI Video KYC operations, completing the live video call is only half of the verification lifecycle. Every session must undergo a structured compliance review—verifying audio/video artifacts, identity checks, location/compliance rules, and audit trails—before an enterprise bank can activate a customer's account.
+In regulated RBI Video KYC operations, completing the live video call is only half of the verification lifecycle. Every session must undergo a structured compliance review (verifying audio/video artifacts, identity checks, location/compliance rules, and audit trails) before an enterprise bank can activate a customer's account.
 
-I contributed to backend engineering and workflow automation efforts at IDfy that transformed this post-call review pipeline from a multi-day bottleneck into a near-real-time operation.
+I optimized the post-call reviewer workflow system and event-driven pipeline at IDfy, transforming this compliance review stage from a multi-day bottleneck into a near-real-time operation.
 
 ## Business Context
 
 For banks and fintechs, onboarding latency directly impacts activation rates. When Video KYC reviews took ~2 days to finalize, end customers dropped off during account opening, and enterprise operations teams hit hard throughput ceilings around ~2,000 reviews per day during growth campaigns.
 
-Scaling operations linearly by throwing more manual reviewers at unstructured queues was neither cost-effective nor fast enough to satisfy enterprise SLAs.
+Scaling operations linearly by adding more manual reviewers to unstructured queues was neither cost-effective nor fast enough to satisfy enterprise SLAs.
 
 ## Problem Statement
 
@@ -62,8 +62,8 @@ The original review operations suffered from several systemic bottlenecks:
 
 ## System Requirements
 
-- **Functional:** Automated post-call ingestion of Video KYC artifacts, rule-based pre-checks, structured task routing into reviewer queues, deterministic state transitions, and compliance audit logging.
-- **Non-Functional:** Support 25,000+ daily review workflows with end-to-end turnaround under 5 minutes; idempotent task execution under message redelivery; bounded retries with clear failure isolation; and analytical visibility into queue SLAs.
+- **Functional:** Automated post-call ingestion of Video KYC artifacts, rule-based pre-checks, structured task routing into reviewer queues, deterministic state transitions, and RBI compliance audit logging.
+- **Non-Functional:** Support 80,000 daily review workflows with end-to-end turnaround under 60 seconds; idempotent task execution under message redelivery; bounded retries with clear failure isolation; and analytical visibility into queue SLAs.
 
 ## Architecture
 
@@ -77,14 +77,14 @@ The original review operations suffered from several systemic bottlenecks:
 4. **Analytics & SLA Monitoring:** State transition timestamps flow into **ClickHouse** and **Metabase** dashboards so operational bottlenecks are visible immediately.
 
 <Callout type="placeholder" title="Scope & Attribution Note">
-Expanding review capacity from ~2K to 25K/day and cutting turnaround from ~2 days to under 5 minutes was a cross-functional engineering and operations achievement. My contributions focused on the backend services, queue-driven workflow processing, reliability, and telemetry layers.
+Expanding review capacity from 2,000 to 80,000/day and cutting turnaround from 2 days to under 60 seconds involved both engineering optimization and operational workflow improvements. My contributions focused on the backend services, event-driven queue processing, reliability, and telemetry layers.
 </Callout>
 
 ## My Role and Contributions
 
 - **Workflow Automation & Backend Services:** Implemented backend state transitions and automated pre-processing stages in Java microservices to eliminate manual handoffs.
 - **Queue-Based Processing & Reliability:** Worked on RabbitMQ consumer pipelines, idempotent message handling, retry semantics, and error isolation so transient downstream errors did not lose or duplicate review tasks.
-- **Operational Telemetry:** Contributed to event instrumentation feeding ClickHouse and Metabase dashboards used to track review queue depth, stage durations, and SLA compliance.
+- **Audit Traceability & Telemetry:** Contributed to compliance audit traceability and event instrumentation feeding ClickHouse and Metabase dashboards used to track queue depth, stage durations, and SLA compliance.
 
 ## Technical Implementation
 
@@ -119,14 +119,14 @@ When processing tens of thousands of review jobs daily across distributed worker
 
 ## Trade-offs
 
-- **Event-driven complexity vs. simple cron batches:** Moving to continuous RabbitMQ-driven state machines required stronger idempotency, retry policies, and consumer monitoring than simple scheduled batch jobs, but was essential to achieve sub-5-minute SLAs.
+- **Event-driven complexity vs. simple cron batches:** Moving to continuous RabbitMQ-driven state machines required stronger idempotency, retry policies, and consumer monitoring than simple scheduled batch jobs, but was essential to achieve sub-60-second SLAs.
 - **Strict state-machine constraints vs. ad-hoc updates:** Enforcing legal state transitions adds slight schema rigidity, while preventing race conditions between automated workers and human reviewers.
 
 ## Challenges
 
 - Handling out-of-order post-call events (e.g., media recording completion arriving after call-end signaling).
 - Preventing transient third-party verification timeouts from causing queue backlogs during peak banking hours.
-- Maintaining full auditability of every automated and manual decision for regulatory compliance.
+- Maintaining full auditability of every automated and manual decision for RBI regulatory compliance.
 
 ## Reliability and Scalability
 
@@ -138,16 +138,15 @@ When processing tens of thousands of review jobs daily across distributed worker
 
 | Metric | Before | After | Scope |
 | --- | --- | --- | --- |
-| Daily Review Capacity | ~2,000 / day | **25,000 / day** | Team & engineering operational impact (~12.5×) |
-| End-to-End Turnaround | ~2 days | **< 5 minutes** | Team & engineering operational impact |
+| Daily Review Capacity | ~2,000 / day | **80,000 / day** | Team & engineering operational impact (40×) |
+| End-to-End Turnaround | ~2 days | **< 60 seconds** | Team & engineering operational impact |
 
 ## Lessons Learned
 
 - Turnaround-time breakthroughs rarely come from speeding up one database query; they come from eliminating idle waiting states between stages and automating repetitive pre-checks.
 - In compliance workflows, **explicit state machines + idempotent consumers** are the difference between resilient scale and silent operational drift.
 
-## Related Technical Writing
+## Related Case Studies
 
-- [Understanding Message Delivery, Retries, and Idempotency](/writing/message-delivery-retries-and-idempotency)
-- [Real-Time Video KYC Platform — IDfy](/work/real-time-video-kyc)
-
+- [Real-Time Video KYC Platform (IDfy)](/work/real-time-video-kyc)
+- [Enterprise AI SaaS Platform (SiftHub)](/work/enterprise-ai-saas)

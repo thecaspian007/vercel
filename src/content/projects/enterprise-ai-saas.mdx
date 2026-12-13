@@ -1,7 +1,7 @@
 ---
 slug: "enterprise-ai-saas"
-title: "Enterprise AI SaaS Platform — SiftHub"
-shortTitle: "Enterprise AI SaaS Platform"
+title: "Multi-Tenant Licensing, Billing & Sub-50 ms Rate Limiting"
+shortTitle: "Multi-Tenant Licensing & Rate Limiting"
 organization: "SiftHub"
 role: "Senior Software Engineer"
 timeline: "December 2024 – Present"
@@ -10,15 +10,15 @@ featured: true
 categories:
   - "Backend Engineering"
   - "Distributed Systems"
-  - "AI Engineering"
   - "Cloud Infrastructure"
-summary: "Multi-tenant enterprise backend architecture, licensing and quota enforcement, 20+ SaaS connector pipelines, automated RFP autofilling across 50+ vendor portals, and RAG workflows supporting 30+ enterprise customers."
-problemStatement: "Enterprise revenue and solutions teams struggle to synthesize scattered knowledge across CRMs, call recordings, wikis, and RFP/RFI documents while enforcing strict tenant isolation, licensing tiers, and granular access controls."
-contribution: "Contributed to core Java/Spring Boot multi-tenant architecture, entitlements and usage-based billing/rate limiting, 20+ enterprise SaaS integration and ingestion pipelines, automated RFP autofilling across 50+ vendor portals, RBAC, immutable snapshots, read-only forks, and multi-org switching."
-keyOutcome: "Supports 30+ enterprise customers, 20+ SaaS integrations, and automated RFP autofilling across 50+ vendor portals."
+summary: "Multi-tenant billing, Enterprise/Starter/Trial licensing, sub-50 ms Java and Python rate-limiting microservices, overage throttling, and multi-account org/sandbox switching supporting 30+ enterprise customers."
+problemStatement: "An enterprise AI SaaS platform serving Trial, Starter, and Enterprise customers needs strict tenant isolation, flexible subscription and pricing controls, real-time quota enforcement under 50 ms, and isolated multi-org/sandbox switching without risking production data."
+contribution: "Engineered Java and Python microservices for real-time usage tracking, quota enforcement, and <50 ms rate limiting; built multi-tenant billing/licensing across 30+ enterprise customers, multi-account org/sandbox switching, and SQS/SNS/Lambda/SendGrid async pipelines on AWS EKS."
+keyOutcome: "Powers multi-tenant billing and <50 ms rate limiting/overage throttling across 30+ enterprise customers on AWS EKS."
 stack:
   - "Java"
   - "Spring Boot"
+  - "Python"
   - "MongoDB"
   - "Redis"
   - "AWS EKS"
@@ -26,7 +26,9 @@ stack:
   - "AWS Lambda"
   - "RDS"
   - "IAM"
+  - "SendGrid"
   - "Kubernetes"
+  - "Amazon Bedrock AgentCore"
   - "LLMs & RAG"
   - "Vector Databases"
 metrics:
@@ -41,13 +43,14 @@ metrics:
   - label: "RFP Portal Automation"
     value: "50+ Portals"
     scope: "Applied AI"
-    note: "Automated RFP autofilling supported across 50+ vendor portals."
+    note: "Vendor-portal-agnostic autofill powered by Amazon Bedrock AgentCore."
 relatedArticles:
   - "designing-multi-tenant-saas-architecture"
   - "message-delivery-retries-and-idempotency"
 relatedProjects:
+  - "sifthub-agentcore-questionnaire-autofill"
+  - "sifthub-conversation-sharing-and-snapshots"
   - "custom-domain-infrastructure"
-  - "rbi-review-workflow"
 placeholderNotice: "Proprietary internal schemas, exact query latency SLAs, and specific customer names are intentionally omitted; non-public implementation specifics are marked for review in CONTENT_REVIEW.md."
 ---
 
@@ -55,11 +58,11 @@ placeholderNotice: "Proprietary internal schemas, exact query latency SLAs, and 
 
 SiftHub is an AI-powered enterprise sales and revenue intelligence platform built to accelerate RFP/RFI responses, centralize scattered go-to-market knowledge, and power intelligent workflows across enterprise revenue teams.
 
-As a Senior Software Engineer, I work on the backend foundation that allows 30+ enterprise organizations to connect external knowledge sources, enforce tenant isolation and licensing entitlements, govern shared artifacts safely, and run retrieval-augmented generation (RAG) workflows reliably in production.
+As a Senior Software Engineer, I work on the backend foundation that allows 30+ enterprise organizations to connect external knowledge sources, enforce tenant isolation and licensing entitlements, govern shared artifacts safely, and run retrieval-augmented generation (RAG) and agentic autofill workflows reliably in production.
 
 ## Business Context
 
-Enterprise sales engineering and bid-management teams operate across fragmented systems of record: CRM opportunities in Salesforce, customer conversations in Gong and Zoom, documentation in Confluence, Notion, and SharePoint, and email threads in Outlook. Responding to complex RFPs or security questionnaires manually requires hours of cross-system lookup and repeated SME escalations.
+Enterprise sales engineering and bid-management teams operate across fragmented systems of record: CRM opportunities in Salesforce, customer conversations in Gong and Zoom, documentation in Confluence, Notion, and SharePoint, and email threads in Outlook. Responding to complex RFPs or security questionnaires manually requires hours of cross-system lookup, repeated SME escalations, and repetitive data entry across diverse third-party vendor portals.
 
 To serve enterprise buyers, an AI SaaS platform cannot behave like a single-tenant prototype. Customers require strict data isolation, predictable rate and usage boundaries across licensing tiers, controlled external sharing with prospects, and reliable synchronization from upstream SaaS connectors without impacting interactive API latency.
 
@@ -67,15 +70,15 @@ To serve enterprise buyers, an AI SaaS platform cannot behave like a single-tena
 
 Designing the backend for an enterprise AI SaaS platform presents four compounding engineering challenges:
 
-1. **Multi-tenant isolation and licensing governance:** Supporting Enterprise, Starter, and Trial plans with different organization configurations, feature entitlements, quotas, rate limits, and usage-based overages without cross-tenant data leakage.
+1. **Multi-tenant isolation and licensing governance:** Supporting Enterprise, Starter, and Trial plans with different organization configurations, tenant-level pricing controls, feature entitlements, quotas, sub-50 ms rate limiting, and usage overage throttling without cross-tenant data leakage.
 2. **Heterogeneous SaaS ingestion:** Extracting, normalizing, chunking, and embedding data from 20+ third-party APIs (each with distinct OAuth flows, pagination models, webhooks, and rate limits).
-3. **Safe collaboration and artifact sharing:** Enabling public, private, and client-scoped sharing alongside RBAC, immutable snapshots, read-only forks, and multi-account organization/sandbox switching.
-4. **Asynchronous reliability:** Decoupling heavy ingestion and LLM/embedding workloads from user-facing Spring Boot APIs using AWS event-driven primitives.
+3. **Vendor-portal-agnostic questionnaire automation:** Automating questionnaire autofill reliably across diverse portal DOM structures, tabs, pages, and sections without brittle one-off scrapers.
+4. **Safe collaboration and asynchronous reliability:** Enabling public, private, and client-scoped sharing alongside RBAC, immutable versioned snapshots, optimistic locking, multi-account organization/sandbox switching, and event-driven background pipelines.
 
 ## System Requirements
 
-- **Functional:** Organization-level configuration, tiered licensing (Enterprise, Starter, Trial), quota and overage tracking, 20+ SaaS connectors, automated RFP autofilling across 50+ vendor portals, document ingestion/chunking/embedding pipelines, RAG retrieval, RBAC, immutable snapshots, read-only forks, and multi-org/sandbox switching.
-- **Non-Functional:** Strict logical tenant isolation across MongoDB, RDS, Redis, S3, and vector stores; bounded blast radius from noisy neighbors; idempotent connector syncs; auditable access checks; and cloud-native horizontal scaling on AWS EKS.
+- **Functional:** Organization-level configuration, tiered licensing (Enterprise, Starter, Trial), subscription lifecycle management, real-time quota/overage throttling, 20+ SaaS connectors, vendor-portal-agnostic questionnaire autofill via Amazon Bedrock AgentCore, document ingestion/chunking/embedding pipelines, RAG retrieval, RBAC, immutable versioned snapshots, and multi-org/sandbox switching.
+- **Non-Functional:** Sub-50 ms usage tracking and rate-limiting checks; strict logical tenant isolation across MongoDB, RDS, Redis, S3, and vector stores; idempotent APIs and optimistic locking to prevent race conditions; and cloud-native horizontal scaling on AWS EKS.
 
 ## Architecture
 
@@ -85,23 +88,22 @@ Designing the backend for an enterprise AI SaaS platform presents four compoundi
 
 | Layer | Technologies | Responsibilities |
 | --- | --- | --- |
-| **API & Control Plane** | Java, Spring Boot, AWS EKS | Authenticated request handling, tenant context resolution, RBAC evaluation, licensing entitlements, and API orchestration. |
-| **Rate Limiting & Hot State** | Redis | Low-latency rate-limit counters, ephemeral coordination, and hot-path metadata lookups. |
-| **Persistence** | MongoDB, AWS RDS, S3 | Tenant-scoped application documents, relational billing/entitlement records, and raw/normalized artifact storage. |
-| **Async Messaging & Compute** | Amazon SQS, SNS, AWS Lambda | Decoupling connector syncs, document chunking, embedding generation, and background notifications from interactive traffic. |
-| **AI & Retrieval Layer** | Vector Databases, Embeddings, LLMs | Semantic indexing of normalized chunks, tenant-scoped vector retrieval, and LLM-backed answer/workflow generation. |
+| **API & Control Plane** | Java, Spring Boot, Python, AWS EKS | Authenticated request handling, tenant context resolution, RBAC evaluation, licensing entitlements, and API orchestration. |
+| **Rate Limiting & Hot State** | Redis | Sub-50 ms rate-limit counters, quota throttling on overages, and hot-path metadata lookups. |
+| **Persistence** | MongoDB, AWS RDS, S3 | Tenant-scoped application documents, relational billing/entitlement records, and immutable versioned snapshots. |
+| **Async Messaging & Notifications** | Amazon SQS, SNS, AWS Lambda, SendGrid | Decoupling connector syncs, chunking, embedding generation, and lifecycle email alerts from interactive traffic. |
+| **AI, Retrieval & Agentic Layer** | Amazon Bedrock AgentCore, Vector Databases, LLMs | Page classification, LLM question extraction/generation, semantic retrieval, and stateful multi-tab questionnaire autofill. |
 
-<Callout type="placeholder" title="Needs Confirmation — Proprietary Boundaries">
+<Callout type="placeholder" title="Needs Confirmation: Proprietary Boundaries">
 This diagram represents the conceptual architectural layers supported by my backend stack without disclosing SiftHub's proprietary internal service topology, VPC layout, or exact database partitioning keys.
 </Callout>
 
 ## My Role and Contributions
 
-- **Multi-Tenant & Licensing Architecture:** Contributed to tenant context propagation, organization-level configuration, Enterprise/Starter/Trial entitlement enforcement, quota evaluation, rate limiting, and usage-based billing/overage tracking.
+- **Multi-Tenant Billing, Licensing & Sub-50 ms Rate Limiting:** Engineered Java and Python microservices for real-time usage tracking, quota enforcement, and API rate limiting under 50 ms latency (throttling usage on license overages), alongside multi-tenant billing/licensing across Enterprise, Starter, and Trial tiers.
+- **Vendor-Portal-Agnostic Questionnaire Autofill:** Built automated questionnaire autofill using Amazon Bedrock AgentCore page classification, LLM question extraction and answer generation, and stateful iteration across tabs, pages, and sections across 50+ vendor portals.
 - **Enterprise SaaS Integrations:** Built and maintained backend ingestion workflows supporting 20+ enterprise connectors including Salesforce, Zoom, Notion, Outlook, Gong, SharePoint, and Confluence.
-- **Automated RFP Vendor Portal Autofilling:** Built automated RFP autofilling workflows across 50+ vendor portals, connecting retrieval pipelines to structured questionnaire completion.
-- **Data Ingestion & AI Pipelines:** Worked on backend stages for connector sync, data normalization, chunking, embedding generation, vector indexing, and retrieval pipelines feeding LLM-powered workflows.
-- **Collaboration & Governance Controls:** Contributed to RBAC enforcement, public/private/client sharing boundaries, immutable snapshots, read-only forks, and multi-account organization and sandbox switching.
+- **Collaboration, Snapshotting & Async Pipelines:** Shipped conversation sharing and snapshotting with secure links, RBAC, immutable versioned snapshots, idempotent APIs, optimistic locking, multi-account org/sandbox switching, and SQS/SNS/Lambda/SendGrid pipelines on AWS EKS.
 
 ## Technical Implementation
 
@@ -109,12 +111,12 @@ This diagram represents the conceptual architectural layers supported by my back
 
 Every inbound request resolves an authenticated principal and an active organization/sandbox context before reaching business logic. Because enterprise users may belong to both production organizations and isolated sandboxes, switching context cannot leak cached permissions or cross-write tenant records.
 
-<ExpandableDetail title="Deep Dive: Entitlements, Quotas, and Overage Controls" subtitle="How tiered SaaS governance separates fast-path checks from billing reconciliation">
+<ExpandableDetail title="Deep Dive: Entitlements, Quotas, and Sub-50 ms Overage Controls" subtitle="How tiered SaaS governance separates fast-path checks from billing reconciliation">
 In a tiered SaaS model (Trial, Starter, Enterprise), different capabilities require different enforcement semantics:
 
 1. **Feature Entitlements:** Evaluated against cached organization plan metadata so disabled capabilities fail fast with explicit authorization responses.
-2. **Rate Limiting (Redis):** Protects downstream LLM providers, vector stores, and database pools from burst spikes per tenant.
-3. **Usage Tracking & Overages:** Metered actions (such as ingestion volume or workflow runs) emit usage events asynchronously so billing counters stay accurate without adding synchronous lock contention to user requests.
+2. **Sub-50 ms Rate Limiting & Overage Throttling (Redis):** Protects downstream LLM providers, vector stores, and database pools from burst spikes and enforces license overage limits at under 50 ms latency.
+3. **Usage Tracking:** Metered actions emit usage events asynchronously so billing counters stay accurate without adding synchronous lock contention to user requests.
 
 *Note: Exact quota thresholds and internal billing schemas are proprietary and intentionally omitted.*
 </ExpandableDetail>
@@ -137,18 +139,19 @@ flowchart LR
 
 Separating extraction from normalization and embedding lets each stage scale independently and retry safely when an upstream connector throttles requests or an embedding endpoint experiences transient errors.
 
-### Collaboration Semantics: Immutable Snapshots & Read-Only Forks
+### Collaboration Semantics: Immutable Snapshots & Optimistic Locking
 
-Enterprise RFP responses and shared client portals require strong guarantees after sharing:
+Enterprise RFP responses and shared AI chats require strong consistency and isolation guarantees:
 
-- **Immutable Snapshots:** When a workspace artifact is shared externally with a client, capturing an immutable snapshot ensures subsequent internal edits do not silently mutate what an external stakeholder already reviewed.
-- **Read-Only Forks & Sharing Scopes:** Public, private, and client-scoped sharing policies combine with RBAC checks so external viewers only see explicitly published state, while internal teams can fork or iterate without altering historical snapshots.
+- **Immutable Versioned Snapshots:** When an AI conversation or workspace artifact is shared via secure links, capturing an immutable versioned snapshot ensures subsequent internal edits never mutate what an external stakeholder already reviewed.
+- **Idempotent APIs & Optimistic Locking:** Concurrent updates and snapshot forks use idempotent API semantics and optimistic locking to prevent race conditions and preserve clean tenant isolation across forked, read-only sessions.
 
 ## Key Engineering Decisions
 
-1. **Asynchronous decoupling for ingestion via SQS/SNS/Lambda:** Syncing large SharePoint, Confluence, or Gong archives synchronously inside HTTP threads would exhaust Spring Boot worker pools. Moving ingestion into queued stages bounds API tail latency.
-2. **Redis-backed fast-path rate limiting vs. DB-only checks:** Enforcing per-tenant request and burst limits in Redis avoids hammering primary relational or document stores during traffic spikes.
-3. **Snapshot immutability for client sharing:** Storing frozen point-in-time representations for client-shared artifacts prevents accidental leakage of internal draft edits.
+1. **Asynchronous decoupling for ingestion and notifications via SQS/SNS/Lambda/SendGrid:** Syncing large SharePoint, Confluence, or Gong archives and dispatching lifecycle emails synchronously inside HTTP threads would exhaust worker pools. Moving ingestion and notifications into queued stages bounds API tail latency.
+2. **Redis-backed fast-path rate limiting (under 50 ms) vs. DB-only checks:** Enforcing per-tenant request and overage limits in Redis avoids hammering primary relational or document stores during traffic spikes.
+3. **AgentCore page classification + stateful portal iteration:** Using page classification and stateful iteration across tabs/pages/sections made questionnaire autofill work across diverse vendor portals instead of breaking on rigid per-site selectors.
+4. **Optimistic locking + immutable snapshots for sharing:** Combining versioned immutability with optimistic concurrency control eliminates race conditions and accidental draft leaks.
 
 ## Trade-offs
 
@@ -159,14 +162,14 @@ Enterprise RFP responses and shared client portals require strong guarantees aft
 ## Challenges
 
 - **Diverse external API semantics:** Handling inconsistent webhook reliability, OAuth token refreshes, pagination cursors, and strict rate limits across 20+ SaaS vendors.
-- **Noisy-neighbor protection:** Preventing one customer's bulk knowledge backfill from degrading retrieval or API responsiveness for other tenants.
-- **Multi-org and sandbox switching:** Ensuring tokens, caches, and client-visible state update atomically when a user switches organizations or sandbox environments.
+- **Multi-step vendor portal UIs:** Navigating multi-tab, paginated, and dynamically structured external questionnaires reliably with stateful iteration.
+- **Multi-org and sandbox switching:** Ensuring tokens, caches, and client-visible state update atomically so experiments never impact production workspaces.
 
 ## Reliability and Scalability
 
 - Services run containerized on **AWS EKS (Kubernetes)** with stateless horizontal scaling in the API tier and queue-driven scaling in background ingestion consumers.
-- **SQS/SNS** buffering absorbs bursty webhook and connector workloads and enables bounded retries without dropping sync jobs.
-- **IAM**, **RDS**, **MongoDB**, and **Redis** underpin secure credential boundaries, durable state, and low-latency hot-path guards.
+- **SQS/SNS** buffering absorbs bursty webhook, connector, and **SendGrid** notification workloads while isolating downstream failures.
+- **IAM**, **RDS**, **MongoDB**, **Redis**, and **CloudWatch** underpin secure credential boundaries, durable state, low-latency hot-path guards, and centralized monitoring.
 
 ## Measurable Outcomes
 
@@ -174,21 +177,19 @@ Enterprise RFP responses and shared client portals require strong guarantees aft
 | --- | --- | --- |
 | Enterprise Customers Supported | **30+** | Platform customer base on SiftHub |
 | SaaS Integrations Supported | **20+** | Connectors including Salesforce, Zoom, Notion, Outlook, Gong, SharePoint, Confluence |
-| Automated RFP Vendor Portals | **50+** | Vendor portals supported for automated RFP autofilling |
-| Licensing Tiers Governed | **3** | Enterprise, Starter, and Trial plans with entitlements, quotas, and overages |
+| Automated RFP Vendor Portals | **50+** | Vendor-portal-agnostic autofill using Amazon Bedrock AgentCore |
+| Rate Limiting & Usage Latency | **< 50 ms** | Real-time usage tracking, quota enforcement, and overage throttling |
 
 <Callout type="placeholder" title="Pending Confirmation (CONTENT_REVIEW.md)">
-If you would like to include non-confidential throughput metrics (e.g., documents indexed, connector sync latency, or P95 API response targets) or clarify specific sub-modules you personally led, review the checklist in `CONTENT_REVIEW.md`.
+If you would like to include additional non-confidential throughput metrics or further refine specific sub-modules, review the checklist in `CONTENT_REVIEW.md`.
 </Callout>
 
 ## Lessons Learned
 
-- Multi-tenancy cannot be bolted on late—tenant context, RBAC checks, and quota hooks belong in request middleware and asynchronous job envelopes from day one.
+- Multi-tenancy cannot be bolted on late: tenant context, RBAC checks, and quota hooks belong in request middleware and asynchronous job envelopes from day one.
 - In RAG platforms, ingestion hygiene (normalization, metadata/ACL preservation, and idempotent re-indexing) matters just as much as prompt engineering or model selection.
-- Explicit immutability boundaries (such as snapshots for client sharing) eliminate entire classes of authorization and audit bugs.
+- Explicit immutability boundaries, idempotent APIs, and optimistic locking eliminate entire classes of authorization and concurrency bugs.
 
-## Related Technical Writing
+## Related Writing
 
-- [Designing a Multi-Tenant SaaS Architecture](/writing/designing-multi-tenant-saas-architecture)
-- [Understanding Message Delivery, Retries, and Idempotency](/writing/message-delivery-retries-and-idempotency)
-
+- [Medium: Vector Database Architecture, Working, Queries, and Design](https://medium.com/@sumeetprince.kumar/vector-database-architecture-working-queries-and-design-bdc1a991af1c)

@@ -1,26 +1,26 @@
-import Link from "next/link";
+// import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getAllArticles, getAllProjects } from "@/lib/content";
-import { plannedArticles } from "@/content/data/planned-writing";
+// import { getAllArticles, getAllProjects } from "@/lib/content";
+// import { plannedArticles } from "@/content/data/planned-writing";
 import { mediumArticles } from "@/content/data/medium-articles";
 import { siteConfig } from "@/content/data/profile";
 import { buildPageMetadata } from "@/lib/seo";
-import { ArticleCard } from "@/components/articles/ArticleCard";
+// import { ArticleCard } from "@/components/articles/ArticleCard";
 import { ArticleIllustration } from "@/components/articles/ArticleIllustration";
 import { Badge } from "@/components/ui/Badge";
 
 export const metadata = buildPageMetadata({
   title: "Technical Writing",
   description:
-    "Engineering articles and architectural notes by Sumeet Singh covering multi-tenant SaaS design, idempotency and message delivery, real-time WebRTC systems, databases, and applied AI.",
+    "Technical articles by Sumeet Singh published on Medium covering vector databases, PostgreSQL, Bloom filters, Elasticsearch, Docker, SQL, Git, and applied ML.",
   path: "/writing",
 });
 
 export default function WritingPage() {
-  const articles = getAllArticles();
-  const projectsBySlug = new Map(
-    getAllProjects().map((p) => [p.slug, p.shortTitle])
-  );
+  // const articles = getAllArticles();
+  // const projectsBySlug = new Map(
+  //   getAllProjects().map((p) => [p.slug, p.shortTitle])
+  // );
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
@@ -29,11 +29,12 @@ export default function WritingPage() {
           Engineering Notes &amp; Deep Dives
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--text-secondary)]">
-          Practical backend architecture essays focused on reasoning, trade-offs, failure modes,
-          and concrete Java/Spring Boot patterns, alongside articles published on Medium.
+          Technical articles published on Medium covering databases, distributed data structures,
+          search infrastructure, containerization, and applied engineering topics.
         </p>
       </header>
 
+      {/*
       <section className="mt-10" aria-labelledby="published-articles-heading">
         <h2
           id="published-articles-heading"
@@ -64,10 +65,11 @@ export default function WritingPage() {
           ))}
         </div>
       </section>
+      */}
 
       <section
         aria-labelledby="medium-articles-heading"
-        className="mt-16 border-t border-[var(--border-subtle)] pt-12"
+        className="mt-10"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2
@@ -161,6 +163,7 @@ export default function WritingPage() {
         </div>
       </section>
 
+      {/*
       <section
         aria-labelledby="planned-articles-heading"
         className="mt-16 border-t border-[var(--border-subtle)] pt-12"
@@ -226,6 +229,7 @@ export default function WritingPage() {
           ))}
         </div>
       </section>
+      */}
     </div>
   );
 }

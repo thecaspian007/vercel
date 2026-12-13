@@ -13,16 +13,7 @@ export function ProjectCard({
   return (
     <article className="group flex flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--border-strong)] sm:p-6">
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs font-medium text-[var(--accent-primary)]">
-            {project.organization} · {project.timeline}
-          </span>
-          <span className="font-mono text-xs text-[var(--text-muted)]">
-            {project.role}
-          </span>
-        </div>
-
-        <h3 className="mt-2.5 text-lg font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
+        <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
           <Link
             href={`/work/${project.slug}`}
             className="transition-colors hover:text-[var(--accent-primary)]"
@@ -61,17 +52,7 @@ export function ProjectCard({
           ))}
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
-          <div className="flex flex-wrap gap-2">
-            {project.categories.slice(0, 2).map((cat) => (
-              <span
-                key={cat}
-                className="font-mono text-[11px] text-[var(--text-muted)]"
-              >
-                #{cat.toLowerCase().replace(/\s+/g, "-")}
-              </span>
-            ))}
-          </div>
+        <div className="mt-4 flex items-center justify-end">
           <Link
             href={`/work/${project.slug}`}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] transition-transform group-hover:translate-x-0.5"

@@ -32,7 +32,7 @@ This article covers general WebRTC and Selective Forwarding Unit (SFU) architect
 A common early mistake in WebRTC applications is coupling business workflow logic directly inside media-handling servers. In production, scaling and reliability improve significantly when responsibilities are split cleanly across three planes:
 
 1. **Control / Signaling Plane (Stateless Microservices):** Handles user authentication, session creation, participant authorization, SDP offer/answer relay, ICE candidate exchange, and compliance state machines.
-2. **Media Plane (Stateful SFU — e.g., Janus / Ant Media):** Terminates DTLS/SRTP streams, manages room handles, forwards media tracks (or records streams server-side), and adapts to bandwidth feedback.
+2. **Media Plane (Stateful SFU, e.g., Janus / Ant Media):** Terminates DTLS/SRTP streams, manages room handles, forwards media tracks (or records streams server-side), and adapts to bandwidth feedback.
 3. **Post-Session Async Plane (Message Broker):** Processes recordings, triggers downstream verification/webhooks, and feeds analytics stores asynchronously after call completion.
 
 <MermaidDiagram
@@ -75,7 +75,7 @@ In a textbook two-party WebRTC tutorial, browsers connect peer-to-peer directly.
 
 ## ICE, STUN, and TURN: Where Real-World Calls Fail
 
-Most "video didn't connect" incidents in production are not application code bugs—they are **ICE connectivity failures**:
+Most "video didn't connect" incidents in production are not application code bugs; they are **ICE connectivity failures**:
 
 - **STUN** discovers a client's public reflexive IP:port behind simple NATs.
 - **TURN** acts as a media relay when symmetric NATs or strict enterprise firewalls block direct UDP traffic.
@@ -117,6 +117,6 @@ When an engineer investigates a dropped call, application logs alone aren't enou
 
 ## Key Takeaways
 
-- Keep business logic, authentication, and compliance workflows in stateless backend microservices—let the media server focus strictly on real-time media transport and recording.
+- Keep business logic, authentication, and compliance workflows in stateless backend microservices, and let the media server focus strictly on real-time media transport and recording.
 - Treat STUN/TURN infrastructure and mobile network transitions as core architectural dependencies, not afterthoughts.
 - Pair explicit session state machines with correlated signaling and media telemetry for rapid production debugging.

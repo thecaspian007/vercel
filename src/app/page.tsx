@@ -15,12 +15,12 @@ import {
 import { skillDomains } from "@/content/data/skills";
 import { experiences } from "@/content/data/experience";
 import { mediumArticles } from "@/content/data/medium-articles";
-import { getAllArticles } from "@/lib/content";
+// import { getAllArticles } from "@/lib/content";
 import { isResumePdfAvailable } from "@/lib/resume";
 import { buildPageMetadata } from "@/lib/seo";
 import { Badge } from "@/components/ui/Badge";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { ArticleCard } from "@/components/articles/ArticleCard";
+// import { ArticleCard } from "@/components/articles/ArticleCard";
 import { ArticleIllustration } from "@/components/articles/ArticleIllustration";
 
 export const metadata = buildPageMetadata({
@@ -30,7 +30,7 @@ export const metadata = buildPageMetadata({
 });
 
 export default function AboutHomePage() {
-  const articles = getAllArticles().slice(0, 4);
+  // const articles = getAllArticles().slice(0, 4);
   const featuredMedium = mediumArticles.filter((m) => m.featuredOnHome);
   const resumeExists = isResumePdfAvailable();
 
@@ -365,58 +365,47 @@ export default function AboutHomePage() {
             </div>
           </div>
 
+          {/*
           <div className="mt-7 grid gap-5 md:grid-cols-3">
             {articles.map((article) => (
               <ArticleCard key={article.slug} article={article} />
             ))}
           </div>
+          */}
 
           {featuredMedium.length > 0 && (
-            <div className="mt-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Selected Articles on Medium
-                </h3>
-                <Link
-                  href="/writing#medium-articles-heading"
-                  className="font-mono text-xs text-[var(--accent-primary)] hover:underline"
+            <div className="mt-7 grid gap-4 sm:grid-cols-2">
+              {featuredMedium.map((post) => (
+                <a
+                  key={post.url}
+                  href={post.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--border-strong)]"
                 >
-                  View all {mediumArticles.length} Medium articles →
-                </Link>
-              </div>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {featuredMedium.map((post) => (
-                  <a
-                    key={post.url}
-                    href={post.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-3.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 transition-colors hover:border-[var(--border-strong)]"
-                  >
-                    <ArticleIllustration
-                      variant={post.coverVariant}
-                      className="hidden h-16 w-28 shrink-0 sm:block"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
-                        {post.title}
-                      </p>
-                      <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
-                        {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}{" "}
-                        · Medium
-                      </p>
-                    </div>
-                    <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]"
-                      aria-hidden="true"
-                    />
-                  </a>
-                ))}
-              </div>
+                  <ArticleIllustration
+                    variant={post.coverVariant}
+                    className="hidden h-16 w-28 shrink-0 sm:block"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                      {post.title}
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                      {new Date(post.publishedAt).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}{" "}
+                      · Medium
+                    </p>
+                  </div>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]"
+                    aria-hidden="true"
+                  />
+                </a>
+              ))}
             </div>
           )}
         </section>

@@ -73,25 +73,24 @@ export const experiences: ExperienceItem[] = [
 
 export const achievements: AchievementItem[] = [
   {
-    title: "O'Reilly Architectural Katas — FishyWatch Finalist (Top 8)",
+    title: "O'Reilly Architectural Katas: FishyWatch Runner-up / Finalist",
     context: "O'Reilly Architectural Katas (April 2024, Team TechTitans)",
     detail:
-      "Shortlisted among the top 8 teams globally in the semifinals and received the highest jury and audience votes in the finals for the FishyWatch distributed aquaculture monitoring architecture.",
+      "Shortlisted among the top 8 teams globally in the semifinals and named runner-up with highest jury and audience votes in the finals for the FishyWatch distributed aquaculture monitoring architecture.",
     url: "https://github.com/thecaspian007/FishyWatch-O-rielly-Katas-24",
   },
   {
-    title: "IDfy Bigg Hack — PII Data Vault Winner",
+    title: "IDfy Bigg Hack: PII Data Vault Winner",
     context: "IDfy Internal Hackathon",
     detail:
       "Winning project focused on secure storage and controlled access patterns for Personally Identifiable Information (PII).",
     needsConfirmation: true,
   },
   {
-    title: "AWS Certification Training",
-    context: "Cloud Architecture & AWS Services",
+    title: "AWS Technical Essentials Training",
+    context: "Amazon Web Services (AWS)",
     detail:
-      "Completed structured AWS certification training covering core compute, storage, networking, IAM, and serverless/containerized deployment patterns.",
-    needsConfirmation: true,
+      "Completed AWS Technical Essentials training covering core compute, storage, networking, IAM, and serverless/containerized deployment patterns.",
   },
   {
     title: "15 Google Cloud Platform (GCP) Skill Badges",

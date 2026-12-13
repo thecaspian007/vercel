@@ -46,7 +46,7 @@ export const professionalSnapshot: SnapshotMetric[] = [
     value: "50+",
     label: "Automated RFP Vendor Portals",
     scope: "Applied AI",
-    context: "Built automated RFP autofilling workflows across 50+ vendor portals at SiftHub.",
+    context: "Built vendor-portal-agnostic questionnaire autofill using Amazon Bedrock AgentCore page classification, LLM extraction, and stateful multi-tab iteration.",
   },
   {
     value: "30+",
@@ -79,16 +79,16 @@ export const professionalSnapshot: SnapshotMetric[] = [
     context: "Peak concurrent real-time sessions supported across enterprise KYC workloads.",
   },
   {
-    value: "2K → 25K",
+    value: "2K → 80K",
     label: "Daily Review Capacity",
     scope: "Team & Engineering Impact",
-    context: "12.5× operational throughput expansion for Video KYC review workflows.",
+    context: "40× operational throughput expansion for RBI-compliant Video KYC review workflows.",
   },
   {
-    value: "2d → <5m",
+    value: "2d → <60s",
     label: "Review Turnaround Time",
     scope: "Operational Impact",
-    context: "Reduced end-to-end KYC review turnaround from ~2 days to under 5 minutes.",
+    context: "Reduced end-to-end KYC review turnaround from ~2 days to under 60 seconds.",
   },
 ];
 
@@ -105,7 +105,7 @@ export const engineeringPhilosophy = [
   {
     title: "Simplicity over unnecessary complexity",
     description:
-      "Prefer boring, debuggable architectures—clear service boundaries, explicit contracts, and minimal moving parts—until scale or product constraints genuinely demand more.",
+      "Prefer boring, debuggable architectures (clear service boundaries, explicit contracts, and minimal moving parts) until scale or product constraints genuinely demand more.",
   },
   {
     title: "Designing for failure",
@@ -120,7 +120,7 @@ export const engineeringPhilosophy = [
   {
     title: "Observability as a first-class concern",
     description:
-      "Structured logs, correlation IDs, queue depth metrics, and latency distributions should ship with every feature—production debugging should rely on telemetry, not guesswork.",
+      "Structured logs, correlation IDs, queue depth metrics, and latency distributions should ship with every feature; production debugging should rely on telemetry, not guesswork.",
   },
   {
     title: "Clear ownership",

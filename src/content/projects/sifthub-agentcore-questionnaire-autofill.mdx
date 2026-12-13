@@ -1,0 +1,135 @@
+---
+slug: "sifthub-agentcore-questionnaire-autofill"
+title: "Vendor-Portal-Agnostic Questionnaire Autofill with AgentCore"
+shortTitle: "AgentCore Questionnaire Autofill"
+organization: "SiftHub"
+role: "Senior Software Engineer"
+timeline: "December 2024 – Present"
+priority: 2
+featured: true
+categories:
+  - "AI Engineering"
+  - "Backend Engineering"
+  - "Distributed Systems"
+summary: "Automated vendor-portal-agnostic questionnaire autofill across 50+ vendor portals using Amazon Bedrock AgentCore page classification, LLM question extraction and answer generation, stateful multi-tab iteration, and RAG over 20+ enterprise SaaS connectors."
+problemStatement: "Solutions and revenue teams spend hours manually copying RFP and security questionnaire responses across dozens of external vendor portals, each with different multi-tab, multi-page, and multi-section layouts."
+contribution: "Built vendor-portal-agnostic questionnaire autofill using Amazon Bedrock AgentCore page classification, LLM question extraction and answer generation, stateful iteration across tabs, pages, and sections, and event-driven ingestion across 20+ enterprise SaaS integrations."
+keyOutcome: "Automated RFP and questionnaire autofilling across 50+ diverse vendor portals backed by 20+ enterprise SaaS connectors."
+stack:
+  - "Python"
+  - "Java"
+  - "Spring Boot"
+  - "Amazon Bedrock AgentCore"
+  - "LLMs & RAG"
+  - "Vector Databases"
+  - "SQS & SNS"
+  - "AWS Lambda"
+  - "Kubernetes"
+metrics:
+  - label: "Vendor Portals Automated"
+    value: "50+"
+    scope: "Applied AI"
+    note: "Vendor-portal-agnostic questionnaire autofill across diverse portal structures."
+  - label: "SaaS Knowledge Connectors"
+    value: "20+"
+    scope: "Ecosystem"
+    note: "Salesforce, Zoom, Notion, Outlook, Gong, SharePoint, Confluence, and more."
+  - label: "Enterprise Reach"
+    value: "30+ Customers"
+    scope: "Business Reach"
+    note: "Tenant-scoped retrieval and response drafting."
+relatedArticles: []
+relatedProjects:
+  - "enterprise-ai-saas"
+  - "sifthub-conversation-sharing-and-snapshots"
+placeholderNotice: "Proprietary AgentCore prompt templates, portal DOM heuristics, and internal accuracy benchmarks are intentionally omitted."
+---
+
+## Overview
+
+Enterprise RFP and security questionnaires frequently live inside third-party customer procurement portals rather than static spreadsheets. Hardcoding brittle per-portal scripts fails as soon as a vendor updates its form layout or introduces nested tabs and pagination.
+
+At SiftHub, I built a vendor-portal-agnostic questionnaire autofill system powered by **Amazon Bedrock AgentCore**, combining page classification, LLM-driven question extraction and grounded answer generation, and stateful iteration across tabs, pages, and sections.
+
+## Business Context
+
+Sales engineers and bid teams receive questionnaires across 50+ distinct third-party procurement and security review portals. Even when an organization already has verified answers indexed inside its knowledge base, manually clicking through paginated portals, extracting questions, drafting context-accurate responses, and populating form fields consumes significant engineering hours.
+
+## Problem Statement
+
+1. **Unbounded portal UI diversity:** Every vendor portal structures sections, tabs, accordions, pagination, and input controls differently.
+2. **Stateful multi-step navigation:** A questionnaire cannot be filled in a single stateless prompt; the workflow must track visited sections, multi-page progress, and partially completed fields without repeating or skipping questions.
+3. **Grounded, tenant-isolated retrieval:** Generated answers must pull exclusively from the active tenant's synced knowledge across 20+ SaaS sources (Salesforce, Zoom, Notion, Outlook, Gong, SharePoint, Confluence) without cross-tenant leakage.
+
+## System Requirements
+
+- **Functional:** Page classification via Amazon Bedrock AgentCore, LLM question extraction and answer generation, stateful traversal across tabs/pages/sections, and event-driven SaaS connector sync powering semantic search.
+- **Non-Functional:** Strict tenant-scoped vector retrieval; resilient error handling when external SaaS APIs throttle or portal pages transition unexpectedly; and observable execution traces for debugging multi-step agent runs.
+
+## Architecture
+
+<ArchitectureDiagram variant="sifthub-agentcore-autofill" />
+
+### Component Responsibilities
+
+| Component | Technologies | Responsibilities |
+| --- | --- | --- |
+| **Page Classifier & Loop Orchestrator** | Amazon Bedrock AgentCore, Python | Classifies active portal views, drives stateful iteration across tabs, pages, and sections, and coordinates autofill steps. |
+| **Question Extraction & Drafting** | LLMs, Prompt Engineering | Identifies questionnaire items from heterogeneous portal views and generates grounded responses from retrieved context. |
+| **Connector Ingestion Pipeline** | Java, Spring Boot, SQS, SNS, Lambda | Syncs, normalizes, chunks, and indexes knowledge from 20+ SaaS platforms via event-driven pipelines. |
+| **Retrieval & ACL Enforcement** | Vector Databases, Embeddings, Redis | Performs tenant-scoped semantic retrieval before context enters generation prompts. |
+
+## My Role and Contributions
+
+- Built vendor-portal-agnostic questionnaire autofill using **Amazon Bedrock AgentCore** page classification, LLM question extraction and answer generation, and stateful iteration across tabs, pages, and sections.
+- Integrated 20+ enterprise SaaS platforms (Salesforce, Zoom, Notion, Outlook, Gong, SharePoint, Confluence) through a connector framework with event-driven sync and indexing powering semantic search and RFP/RFI generation.
+
+## Technical Implementation
+
+### Stateful Multi-Tab & Multi-Page Autofill Flow
+
+Instead of writing custom code per portal vendor, the workflow treats each view dynamically:
+
+1. **Page Classification:** Amazon Bedrock AgentCore classifies the current portal screen (login/gate, section index, active questionnaire page, review screen).
+2. **Question Extraction:** Extracts structured question prompts and field metadata from the active section.
+3. **Tenant-Scoped RAG Retrieval & Generation:** Queries normalized vector indexes built from the customer's 20+ synced SaaS sources to draft grounded answers.
+4. **Stateful Iteration:** Tracks completion state across tabs, pages, and nested sections until the questionnaire pass completes.
+
+## Key Engineering Decisions
+
+1. **Page classification + stateful iteration over per-portal adapters:** Generalizing across portal layouts scaled automation to 50+ vendor portals without maintaining 50 fragile custom parsers.
+2. **Event-driven connector sync via SQS/SNS/Lambda:** Decoupling SaaS ingestion from live questionnaire autofill ensures upstream connector rate limits never stall active autofill sessions.
+
+## Trade-offs
+
+- **Agentic classification latency vs. brittle deterministic scripts:** Using AgentCore classification and LLM extraction adds per-step inference latency compared to hardcoded CSS selectors, while eliminating constant breakage across diverse vendor portals.
+- **Asynchronous connector freshness vs. interactive speed:** Relying on event-driven indexing keeps autofill retrieval fast, requiring clear sync-status metadata when upstream documents were updated moments earlier.
+
+## Challenges
+
+- Managing state cleanly across deeply nested portal tabs, paginated tables, and dynamic client-side navigation.
+- Handling varied rate limits, OAuth refreshes, and webhook behavior across 20+ external SaaS connectors.
+
+## Reliability and Scalability
+
+- Connector ingestion and indexing scale horizontally via **SQS**, **SNS**, **Lambda**, and **AWS EKS** consumers.
+- Explicit state tracking prevents infinite loops or duplicate section passes during multi-tab portal traversal.
+
+## Measurable Outcomes
+
+| Metric | Value | Scope / Context |
+| --- | --- | --- |
+| Automated Vendor Portals | **50+** | Vendor-portal-agnostic questionnaire autofill |
+| Enterprise SaaS Integrations | **20+** | Event-driven sync and semantic indexing connectors |
+| Enterprise Customers | **30+** | Multi-tenant SaaS customer base |
+
+## Lessons Learned
+
+- Vendor-portal-agnostic automation succeeds when page state, visited sections, and progress boundaries are modeled explicitly rather than left implicit in prompt history.
+- Clean connector normalization and tenant ACL metadata are prerequisites for reliable enterprise RAG generation.
+
+## Related Case Studies
+
+- [Multi-Tenant Licensing, Billing & Sub-50 ms Rate Limiting (SiftHub)](/work/enterprise-ai-saas)
+- [Secure AI Conversation Sharing & Immutable Snapshots (SiftHub)](/work/sifthub-conversation-sharing-and-snapshots)
+

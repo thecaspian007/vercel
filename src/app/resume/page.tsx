@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 export const metadata = buildPageMetadata({
   title: "Resume / CV",
   description:
-    "Resume and engineering summary of Sumeet Singh — Senior Software Engineer specializing in Java, Spring Boot, distributed systems, cloud-native platforms, and applied AI.",
+    "Resume and engineering summary of Sumeet Singh, Senior Software Engineer specializing in Java, Spring Boot, distributed systems, cloud-native platforms, and applied AI.",
   path: "/resume",
 });
 
@@ -24,7 +24,7 @@ export default function ResumePage() {
       <header className="flex flex-col gap-6 border-b border-[var(--border-subtle)] pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            {siteConfig.name} — Resume
+            {siteConfig.name} · Resume
           </h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Senior Software Engineer · Backend Engineering, Distributed Systems &amp; Applied AI
@@ -104,7 +104,7 @@ export default function ResumePage() {
               <div key={exp.id}>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                   <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                    {exp.role} — {exp.organization}
+                    {exp.role} · {exp.organization}
                   </h3>
                   <span className="font-mono text-xs text-[var(--text-muted)]">
                     {exp.period}
@@ -171,7 +171,7 @@ export default function ResumePage() {
           <ul className="mt-3 list-disc space-y-1.5 pl-4 text-sm text-[var(--text-secondary)]">
             {achievements.map((a) => (
               <li key={a.title}>
-                <strong className="text-[var(--text-primary)]">{a.title}</strong> — {a.detail}
+                <strong className="text-[var(--text-primary)]">{a.title}:</strong> {a.detail}
               </li>
             ))}
           </ul>

@@ -1,8 +1,9 @@
+import Image from "next/image";
 import { ArrowUpRight, FolderGit2 } from "lucide-react";
 import { getAllProjects } from "@/lib/content";
 import { additionalProjects } from "@/content/data/additional-projects";
 import { buildPageMetadata } from "@/lib/seo";
-import { WorkExplorer } from "@/components/projects/WorkExplorer";
+import { ProjectCard } from "@/components/projects/ProjectCard";
 import { Badge } from "@/components/ui/Badge";
 
 export const metadata = buildPageMetadata({
@@ -14,6 +15,35 @@ export const metadata = buildPageMetadata({
 
 export default function WorkPage() {
   const projects = getAllProjects();
+  const sifthubProjects = projects.filter((p) => p.organization === "SiftHub");
+  const idfyProjects = projects.filter((p) => p.organization === "IDfy");
+  const otherCaseStudies = projects.filter(
+    (p) => p.organization !== "SiftHub" && p.organization !== "IDfy"
+  );
+
+  const projectGroups: Array<{
+    id: string;
+    title: string;
+    subtitle?: string;
+    items: typeof projects;
+  }> = [
+    {
+      id: "sifthub",
+      title: "SiftHub",
+      items: sifthubProjects,
+    },
+    {
+      id: "idfy",
+      title: "IDfy",
+      items: idfyProjects,
+    },
+    {
+      id: "architecture-katas",
+      title: "Architecture & System Design",
+      subtitle: "O'Reilly Architectural Katas",
+      items: otherCaseStudies,
+    },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
@@ -22,62 +52,87 @@ export default function WorkPage() {
           Engineering Work
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--text-secondary)]">
-          Production backend platforms, distributed workflows, real-time communication systems,
-          and architecture katas—ordered by production scope and engineering impact. Proprietary
-          details and unverified figures are intentionally omitted or flagged for review.
+          Case studies of production systems built at SiftHub and IDfy covering multi-tenant SaaS,
+          agentic workflows, and real-time Video KYC, alongside O&apos;Reilly Architectural Katas and
+          public repositories.
         </p>
       </header>
 
-      <section className="mt-8" aria-label="Featured engineering case studies">
-        <WorkExplorer projects={projects} />
-      </section>
+      <div className="mt-10 space-y-12">
+        {projectGroups.map((group) => (
+          <section key={group.id} aria-labelledby={`${group.id}-heading`}>
+            <div className="flex flex-col gap-1 border-b border-[var(--border-subtle)] pb-3 sm:flex-row sm:items-baseline sm:justify-between">
+              <h2
+                id={`${group.id}-heading`}
+                className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]"
+              >
+                {group.title}
+              </h2>
+              {group.subtitle && (
+                <span className="font-mono text-xs text-[var(--text-muted)]">
+                  {group.subtitle}
+                </span>
+              )}
+            </div>
+
+            <div className="mt-6 grid gap-6">
+              {group.items.map((project) => (
+                <ProjectCard key={project.slug} project={project} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
 
       <section
         aria-labelledby="additional-projects-heading"
         className="mt-16 border-t border-[var(--border-subtle)] pt-12"
       >
-        <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-[var(--accent-primary)]">
-            Hackathons, Prototypes &amp; Practice
-          </p>
-          <h2
-            id="additional-projects-heading"
-            className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]"
-          >
-            Additional Projects &amp; Public Repositories
-          </h2>
-        </div>
+        <h2
+          id="additional-projects-heading"
+          className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]"
+        >
+          Additional Projects &amp; Public Repositories
+        </h2>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
           {additionalProjects.map((item) => (
             <article
               key={item.title}
-              className="flex flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+              className="flex flex-col justify-between overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
             >
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant="subtle">{item.category}</Badge>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                    {item.context}
-                  </span>
-                </div>
-
-                <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
-                  {item.title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {item.description}
-                </p>
-
-                {item.note && (
-                  <p className="mt-2.5 text-xs italic text-[var(--text-muted)]">
-                    {item.note}
-                  </p>
+                {item.image && (
+                  <div className="aspect-[16/9] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                    <Image
+                      src={item.image}
+                      alt={`${item.title} preview`}
+                      width={800}
+                      height={450}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
                 )}
+
+                <div className="p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge variant="subtle">{item.category}</Badge>
+                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                      {item.context}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {item.description}
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-5 py-3.5">
                 <div className="flex flex-wrap gap-1.5">
                   {item.stack.map((tech) => (
                     <Badge key={tech} variant="default">
@@ -105,4 +160,3 @@ export default function WorkPage() {
     </div>
   );
 }
-
