@@ -78,78 +78,60 @@ export default function WritingPage() {
         </h2>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {mediumArticles.map((post) => {
-            const formattedDate = new Date(post.publishedAt).toLocaleDateString(
-              "en-US",
-              {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              }
-            );
+          {mediumArticles.map((post) => (
+            <article
+              key={post.url}
+              className="group flex flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
+            >
+              <div>
+                <a
+                  href={post.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mb-4 block"
+                >
+                  <ArticleIllustration
+                    variant={post.coverVariant}
+                    className="aspect-[16/6] transition-colors group-hover:border-[var(--border-strong)]"
+                  />
+                </a>
 
-            return (
-              <article
-                key={post.url}
-                className="group flex flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
-              >
-                <div>
+                <h3 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
                   <a
                     href={post.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mb-4 block"
+                    className="inline-flex items-start gap-1 transition-colors hover:text-[var(--accent-primary)]"
                   >
-                    <ArticleIllustration
-                      variant={post.coverVariant}
-                      className="aspect-[16/6] transition-colors group-hover:border-[var(--border-strong)]"
-                    />
+                    <span>{post.title}</span>
                   </a>
+                </h3>
 
-                  <time
-                    dateTime={post.publishedAt}
-                    className="block font-mono text-xs text-[var(--text-muted)]"
-                  >
-                    {formattedDate}
-                  </time>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {post.summary}
+                </p>
+              </div>
 
-                  <h3 className="mt-2 text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                    <a
-                      href={post.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-start gap-1 transition-colors hover:text-[var(--accent-primary)]"
-                    >
-                      <span>{post.title}</span>
-                    </a>
-                  </h3>
-
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {post.summary}
-                  </p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {post.tags.map((tag) => (
+                    <Badge key={tag} variant="subtle">
+                      {tag}
+                    </Badge>
+                  ))}
                 </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {post.tags.map((tag) => (
-                      <Badge key={tag} variant="subtle">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                  <a
-                    href={post.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] hover:underline"
-                  >
-                    Read on Medium
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              </article>
-            );
-          })}
+                <a
+                  href={post.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                >
+                  Read on Medium
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
