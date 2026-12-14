@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "Sumeet Singh",
   role: "Senior Software Engineer",
   headline:
-    "Building scalable backend systems, distributed platforms, and AI-powered enterprise applications.",
+    "Senior Software Engineer with 5+ years of experience building scalable backend systems, distributed platforms, cloud-native applications, real-time communication platforms, and AI-powered enterprise solutions.",
   supportingDescription:
     "Senior Software Engineer with 5+ years of experience building production-grade backend systems, cloud-native applications, distributed architectures, real-time communication platforms, and AI-powered enterprise solutions.",
   email: "ssumeet389@gmail.com",

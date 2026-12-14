@@ -40,7 +40,6 @@ export default function WorkPage() {
     {
       id: "architecture-katas",
       title: "Architecture & System Design",
-      subtitle: "O'Reilly Architectural Katas",
       items: otherCaseStudies,
     },
   ].filter((group) => group.items.length > 0);
@@ -115,11 +114,8 @@ export default function WorkPage() {
                 )}
 
                 <div className="p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
                     <Badge variant="subtle">{item.category}</Badge>
-                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                      {item.context}
-                    </span>
                   </div>
 
                   <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">

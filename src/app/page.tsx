@@ -81,16 +81,8 @@ export default function AboutHomePage() {
             {siteConfig.name}
           </h1>
 
-          <p className="mt-2 font-mono text-sm font-medium text-[var(--accent-primary)]">
-            {siteConfig.role}
-          </p>
-
-          <p className="font-serif-editorial mt-3 max-w-3xl text-xl leading-snug text-[var(--text-primary)] sm:text-2xl">
+          <p className="font-serif-editorial mt-4 max-w-3xl text-lg leading-relaxed text-[var(--text-primary)] sm:text-xl">
             {siteConfig.headline}
-          </p>
-
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
-            {siteConfig.supportingDescription}
           </p>
 
           <div
@@ -345,24 +337,13 @@ export default function AboutHomePage() {
             >
               Technical Writing
             </h2>
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href={siteConfig.medium}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
-              >
-                Medium (@sumeetprince.kumar)
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-              <Link
-                href="/writing"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline"
-              >
-                All articles
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
+            <Link
+              href="/writing"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline"
+            >
+              All articles
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
 
           {/*

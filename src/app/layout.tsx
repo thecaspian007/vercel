@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { siteConfig } from "@/content/data/profile";
+import { Analytics } from "@vercel/analytics/next";
 
 const sans = Inter({
   subsets: ["latin"],
@@ -107,6 +108,7 @@ export default function RootLayout({
             <Footer />
           </div>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

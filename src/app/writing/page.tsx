@@ -3,7 +3,6 @@ import { ArrowUpRight } from "lucide-react";
 // import { getAllArticles, getAllProjects } from "@/lib/content";
 // import { plannedArticles } from "@/content/data/planned-writing";
 import { mediumArticles } from "@/content/data/medium-articles";
-import { siteConfig } from "@/content/data/profile";
 import { buildPageMetadata } from "@/lib/seo";
 // import { ArticleCard } from "@/components/articles/ArticleCard";
 import { ArticleIllustration } from "@/components/articles/ArticleIllustration";
@@ -71,23 +70,12 @@ export default function WritingPage() {
         aria-labelledby="medium-articles-heading"
         className="mt-10"
       >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2
-            id="medium-articles-heading"
-            className="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
-          >
-            Published on Medium ({mediumArticles.length})
-          </h2>
-          <a
-            href={siteConfig.medium}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline"
-          >
-            medium.com/@sumeetprince.kumar
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
+        <h2
+          id="medium-articles-heading"
+          className="text-xl font-semibold tracking-tight text-[var(--text-primary)]"
+        >
+          Published on Medium
+        </h2>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {mediumArticles.map((post) => {
@@ -118,10 +106,12 @@ export default function WritingPage() {
                     />
                   </a>
 
-                  <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--text-muted)]">
-                    <time dateTime={post.publishedAt}>{formattedDate}</time>
-                    <span>Medium</span>
-                  </div>
+                  <time
+                    dateTime={post.publishedAt}
+                    className="block font-mono text-xs text-[var(--text-muted)]"
+                  >
+                    {formattedDate}
+                  </time>
 
                   <h3 className="mt-2 text-base font-semibold tracking-tight text-[var(--text-primary)]">
                     <a

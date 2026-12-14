@@ -106,7 +106,7 @@ export interface AchievementItem {
 export interface AdditionalProject {
   title: string;
   category: string;
-  context: string;
+  context?: string;
   description: string;
   stack: string[];
   image?: string;
