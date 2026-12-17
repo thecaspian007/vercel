@@ -9,6 +9,7 @@ export const siteConfig = {
   github: "https://github.com/thecaspian007",
   githubProfileRepo: "https://github.com/thecaspian007/thecaspian007",
   linkedin: "https://www.linkedin.com/in/sumeet-singh-724839133/",
+  leetcode: "https://leetcode.com/u/sumeet_singh369/",
   medium: "https://medium.com/@sumeetprince.kumar",
   resumePath: "/resume/Sumeet_Singh_CV.pdf",
   resumeGithubUrl:

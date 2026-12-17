@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUpRight,
   Download,
   Github,
   GraduationCap,
@@ -81,7 +80,7 @@ export default function AboutHomePage() {
             {siteConfig.name}
           </h1>
 
-          <p className="font-serif-editorial mt-4 max-w-3xl text-lg leading-relaxed text-[var(--text-primary)] sm:text-xl">
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
             {siteConfig.headline}
           </p>
 
@@ -99,10 +98,9 @@ export default function AboutHomePage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/work"
-              className="inline-flex items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
             >
               View Selected Work
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
 
             {resumeExists ? (
@@ -128,22 +126,20 @@ export default function AboutHomePage() {
               href={siteConfig.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              className="inline-flex items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
             >
               <Github className="h-4 w-4" aria-hidden="true" />
               GitHub
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </a>
 
             <a
               href={siteConfig.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              className="inline-flex items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
             >
               <Linkedin className="h-4 w-4" aria-hidden="true" />
               LinkedIn
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </a>
           </div>
         </section>
@@ -372,19 +368,7 @@ export default function AboutHomePage() {
                     <p className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
                       {post.title}
                     </p>
-                    <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
-                      {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })}{" "}
-                      · Medium
-                    </p>
                   </div>
-                  <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]"
-                    aria-hidden="true"
-                  />
                 </a>
               ))}
             </div>

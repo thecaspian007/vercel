@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import type { ProjectFrontmatter } from "@/types/portfolio";
 import { Badge } from "@/components/ui/Badge";
 
@@ -50,16 +49,6 @@ export function ProjectCard({
               {tech}
             </Badge>
           ))}
-        </div>
-
-        <div className="mt-4 flex items-center justify-end">
-          <Link
-            href={`/work/${project.slug}`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] transition-transform group-hover:translate-x-0.5"
-          >
-            Read case study
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
         </div>
       </div>
     </article>

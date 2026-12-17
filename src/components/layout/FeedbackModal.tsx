@@ -15,6 +15,14 @@ export function FeedbackModal() {
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
+    const handleExternalOpen = () => setOpen(true);
+    window.addEventListener("open-feedback-modal", handleExternalOpen);
+    return () => {
+      window.removeEventListener("open-feedback-modal", handleExternalOpen);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {

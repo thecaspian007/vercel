@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { AskSumeetWidget } from "@/components/layout/AskSumeetWidget";
 import { siteConfig } from "@/content/data/profile";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -108,6 +109,7 @@ export default function RootLayout({
             <Footer />
           </div>
         </ThemeProvider>
+        <AskSumeetWidget />
         <Analytics />
       </body>
     </html>

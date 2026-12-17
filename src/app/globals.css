@@ -213,6 +213,112 @@
   font-weight: 600;
 }
 
+@keyframes bot-float-anim {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes bot-shadow-scale {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleX(0.8);
+    opacity: 0.18;
+  }
+}
+
+@keyframes bot-wave-anim {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(-28deg);
+  }
+  30% {
+    transform: rotate(8deg);
+  }
+  45% {
+    transform: rotate(-22deg);
+  }
+  60% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes bot-blink-anim {
+  0%,
+  92%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  94%,
+  98% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes bot-antenna-bob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(4deg);
+  }
+}
+
+@keyframes bot-bubble-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.bot-float {
+  animation: bot-float-anim 3s ease-in-out infinite;
+}
+
+.bot-shadow {
+  transform-origin: 100px 180px;
+  animation: bot-shadow-scale 3s ease-in-out infinite;
+}
+
+.bot-wave {
+  transform-origin: 136px 128px;
+  animation: bot-wave-anim 2.6s ease-in-out infinite;
+}
+
+.ask-bot-trigger:hover .bot-wave {
+  animation-duration: 1.2s;
+}
+
+.bot-eyes {
+  transform-origin: 100px 88px;
+  animation: bot-blink-anim 4s infinite;
+}
+
+.bot-antenna {
+  transform-origin: 100px 44px;
+  animation: bot-antenna-bob 2s ease-in-out infinite;
+}
+
+.bubble-glow {
+  animation: bot-bubble-pulse 2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

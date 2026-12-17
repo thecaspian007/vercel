@@ -115,3 +115,12 @@ export interface AdditionalProject {
   note?: string;
 }
 
+export interface AssistantFaqItem {
+  id: string;
+  shortLabel: string;
+  question: string;
+  answer: string;
+  linkLabel?: string;
+  linkHref?: string;
+}
+
