@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Github, Linkedin, FileText } from "lucide-react";
 import { siteConfig } from "@/content/data/profile";
+import { FeedbackModal } from "@/components/layout/FeedbackModal";
 
 export function Footer() {
   return (
@@ -17,13 +18,7 @@ export function Footer() {
               welcome to reach out directly.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <a
-                href={`mailto:${siteConfig.email}`}
-                className="inline-flex items-center gap-2 rounded-md bg-[var(--accent-primary)] px-3.5 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
-              >
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                {siteConfig.email}
-              </a>
+              <FeedbackModal />
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
