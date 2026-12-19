@@ -1,0 +1,114 @@
+---
+slug: "sifthub-connectors-and-ai-teammate"
+title: "Enterprise Connectors, Vector Indexing & AI Teammate Search"
+shortTitle: "Connectors & AI Teammate RAG"
+organization: "SiftHub"
+role: "Senior Software Engineer"
+timeline: "December 2024 – Present"
+priority: 1
+featured: true
+hideHeaderMeta: true
+hideRelatedSection: true
+image: "/projects/sifthub-connectors-rag.jpg"
+productUrl: "https://www.sifthub.io/connectors"
+productLabel: "SiftHub Connectors"
+categories:
+  - "AI Engineering"
+  - "Backend Engineering"
+  - "Distributed Systems"
+summary: "Event-driven SaaS connector ingestion, structure-aware chunking, Elasticsearch k-NN vector + filename search, cross-encoder reranking, and HITL-verified AI Teammate Q&A across 20+ enterprise integrations."
+problemStatement: "Enterprise revenue and solutions teams have critical knowledge fragmented across 20+ SaaS tools; naive chunking or pure semantic search fails on exact filenames, stale Slack threads, and unverified answers."
+contribution: "Built incremental connector ingestion, document chunking and embedding pipelines into Elasticsearch vector indexes, hybrid k-NN + lexical/filename retrieval, reranking integration, and HITL answer governance for AI Teammate."
+keyOutcome: "Powers accurate, source-cited AI Teammate answers plus semantic and filename search across 20+ enterprise connectors for 30+ customers."
+stack:
+  - "Java"
+  - "Spring Boot"
+  - "Python"
+  - "Elasticsearch"
+  - "Vector Databases"
+  - "Embeddings"
+  - "LLMs & RAG"
+  - "AWS EKS"
+  - "SQS & SNS"
+  - "AWS Lambda"
+  - "MongoDB"
+  - "Redis"
+metrics:
+  - label: "SaaS Connectors"
+    value: "20+"
+    scope: "Ecosystem"
+    note: "Salesforce, Slack, Teams, Drive, Confluence, SharePoint, Notion, Gong, Zoom, Outlook."
+  - label: "Retrieval Stack"
+    value: "k-NN + Reranker"
+    scope: "Applied AI"
+    note: "Hybrid Elasticsearch k-NN vector + filename search with reranking and HITL."
+  - label: "Enterprise Customers"
+    value: "30+"
+    scope: "Business Reach"
+    note: "Tenant- and ACL-isolated semantic and keyword retrieval."
+relatedArticles: []
+relatedProjects: []
+---
+
+## Overview
+
+At SiftHub, I built core ingestion and retrieval pipelines powering **20+ enterprise SaaS connectors** (Salesforce, HubSpot, Slack, Microsoft Teams, Google Drive, SharePoint, Confluence, Notion, Outlook, Gong, Zoom, Zendesk, and public web URLs) and the conversational **AI Teammate** (a ChatGPT/Gemini-style enterprise assistant across web, Slack, Teams, and browser extensions).
+
+## Connector Ingestion, Chunking & Vector Indexing
+
+1. **Incremental Sync & Event Buffering:** Connectors authenticate via OAuth 2.0 and pull incremental deltas using source change cursors and webhooks, buffered over **Amazon SQS / SNS** and **AWS Lambda** with per-connector rate-limit backoff. Source permissions (ACLs), `tenant_id`, and metadata (`file_name`, `source_type`, `updated_at`) stay attached to every document.
+2. **Parsing & Structure-Aware Chunking:** Heterogeneous formats (PDFs, Slides, Sheets, Confluence docs, Slack threads, call transcripts) are normalized into canonical text and split into overlapping chunks along heading/section boundaries, prepending document title and filename context so chunks retain meaning in isolation.
+3. **Embedding & Dual Indexing in Elasticsearch:** Each chunk is vectorized via embedding models and indexed into tenant-scoped **Elasticsearch** indices storing both:
+   - **Dense vector fields** for **k-NN semantic similarity search**
+   - **Tokenized lexical & exact `file_name` fields** for keyword, SKU/code, and filename search
+
+## Architecture
+
+<ArchitectureDiagram variant="sifthub-connectors-ai-teammate" />
+
+## AI Teammate Retrieval: Hybrid k-NN, Reranking & HITL
+
+When a user asks a question inside AI Teammate:
+
+1. **Conversational Query Contextualization:** Standalone query rewriting resolves follow-up pronouns and conversation history before retrieval.
+2. **Hybrid Elasticsearch Search (k-NN + Filename/BM25):** Queries execute **approximate k-NN** vector search alongside **BM25 lexical and filename matching**, strictly scoped by `tenant_id` and user-level source ACLs so users only retrieve documents they are permitted to view.
+3. **Reranking Model & Authority Weighting:** Candidate passages (`top-K`) are scored by a **cross-encoder reranker** combined with source-authority and recency signals (boosting official documentation over informal chat threads) to select the highest-signal context window.
+4. **Grounded Synthesis & Citations:** The LLM generates a concise response strictly grounded in the top-reranked chunks with inline source citations.
+5. **Human-in-the-Loop (HITL) Verification:** Subject-matter experts (SEs/PMs) review, edit, verify, or flag answers inside the workspace; verified Q&A entries and authority boosts write back into the index so future AI Teammate queries prefer SME-approved truth.
+
+## Query & Verification Flow
+
+<MermaidDiagram
+  title="AI Teammate Query, k-NN Retrieval, Reranking & HITL Loop"
+  caption="Hybrid retrieval combines semantic k-NN with exact filename search, followed by cross-encoder reranking and HITL curation."
+  chart='
+sequenceDiagram
+  participant User as User (AI Teammate)
+  participant API as Retrieval & Chat API
+  participant ES as Elasticsearch (k-NN + BM25)
+  participant Rank as Reranking Model
+  participant LLM as Grounded LLM
+  participant SME as Human-in-the-Loop (SME)
+
+  User->>API: Conversational query
+  API->>ES: Hybrid k-NN vector + filename/BM25 search (tenant + ACL filter)
+  ES-->>API: Top-K candidate chunks + scores
+  API->>Rank: Rerank chunks by semantic relevance & source authority
+  Rank-->>API: Top reranked evidence passages
+  API->>LLM: Synthesize answer with strict source citations
+  LLM-->>User: Cited response
+  opt SME Curation
+    SME->>API: Verify / edit / promote answer (HITL)
+    API->>ES: Upsert verified Q&A & authority boost
+  end
+  '
+/>
+
+## Technical Challenges & Engineering Solutions
+
+| Challenge | Root Cause | Solution |
+| --- | --- | --- |
+| **Exact filename & code queries failing** | Pure dense vector embeddings missed exact matches like `SOC2_2025.pdf` or policy IDs | Built hybrid **Elasticsearch k-NN + BM25 `file_name`/keyword** fusion queries |
+| **Context loss across isolated chunks** | Fixed-size splits stripped document titles and section headers | Switched to structure-aware chunking with prepended document/filename metadata |
+| **Noisy chat vs. canonical docs** | Slack threads matched keywords just as closely as official product docs | Added **cross-encoder reranking** + source-authority and recency boosting |
+| **Connector burst & rate-limit failures** | Re-syncing large SharePoint/Drive/Salesforce tenants overwhelmed APIs | Used **SQS** backpressure, cursor checkpoints, and `(tenant_id, doc_id, chunk_hash)` idempotent upserts |

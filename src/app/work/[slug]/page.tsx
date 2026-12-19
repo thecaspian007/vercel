@@ -83,15 +83,19 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         </nav>
 
         <header className="border-b border-[var(--border-subtle)] pb-8">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--accent-primary)]">
-            <span>{project.organization}</span>
-            <span aria-hidden="true">·</span>
-            <span>{project.role}</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-[var(--text-muted)]">{project.timeline}</span>
-          </div>
+          {!project.hideHeaderMeta && (
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--accent-primary)]">
+              <span>{project.organization}</span>
+              <span aria-hidden="true">·</span>
+              <span>{project.role}</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[var(--text-muted)]">{project.timeline}</span>
+            </div>
+          )}
 
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          <h1
+            className={`${project.hideHeaderMeta ? "" : "mt-3 "}text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl`}
+          >
             {project.title}
           </h1>
 
@@ -154,8 +158,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </article>
         </div>
 
-        {(relatedArticles.length > 0 || relatedProjects.length > 0) && (
-          <section className="mt-14 border-t border-[var(--border-subtle)] pt-10">
+        {!project.hideRelatedSection &&
+          (relatedArticles.length > 0 || relatedProjects.length > 0) && (
+            <section className="mt-14 border-t border-[var(--border-subtle)] pt-10">
             <div className="grid gap-8 md:grid-cols-2">
               {relatedArticles.length > 0 && (
                 <div>

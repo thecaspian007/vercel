@@ -95,6 +95,7 @@ export const professionalSnapshot: SnapshotMetric[] = [
 
 export const educationInfo = {
   institution: "BITS Pilani, Pilani Campus",
+  url: "https://www.bits-pilani.ac.in/pilani/",
   duration: "August 2016 – June 2021",
   program: "Five-year full-time Integrated Dual Degree Program",
   degrees: ["M.Sc. Mathematics (Hons.)", "B.E. Chemical Engineering (Hons.)"],

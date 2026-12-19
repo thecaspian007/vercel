@@ -34,6 +34,13 @@ export interface ProjectFrontmatter {
   relatedArticles: string[];
   relatedProjects: string[];
   githubUrl?: string;
+  image?: string;
+  productUrl?: string;
+  productLabel?: string;
+  videoUrl?: string;
+  videoLabel?: string;
+  hideHeaderMeta?: boolean;
+  hideRelatedSection?: boolean;
   placeholderNotice?: string;
 }
 
@@ -122,5 +129,23 @@ export interface AssistantFaqItem {
   answer: string;
   linkLabel?: string;
   linkHref?: string;
+}
+
+export type CommandCategory =
+  | "Navigation"
+  | "Case Studies"
+  | "Articles"
+  | "Skills"
+  | "Actions";
+
+export interface CommandPaletteItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  category: CommandCategory;
+  keywords: string[];
+  href?: string;
+  external?: boolean;
+  actionId?: "toggle-theme" | "open-feedback" | "copy-email" | "download-resume";
 }
 

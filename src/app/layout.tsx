@@ -6,6 +6,7 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { AskSumeetWidget } from "@/components/layout/AskSumeetWidget";
 import { siteConfig } from "@/content/data/profile";
+import { getCommandPaletteItems } from "@/lib/command-index";
 import { Analytics } from "@vercel/analytics/next";
 
 const sans = Inter({
@@ -84,6 +85,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const commandItems = getCommandPaletteItems();
+
   return (
     <html
       lang="en"
@@ -102,7 +105,7 @@ export default function RootLayout({
         </a>
         <ThemeProvider>
           <div className="flex min-h-screen flex-col">
-            <Navbar />
+            <Navbar commandItems={commandItems} />
             <main id="main-content" className="flex-1">
               {children}
             </main>

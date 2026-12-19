@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Github, Linkedin, Menu, X } from "lucide-react";
 import { siteConfig } from "@/content/data/profile";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { CommandPalette } from "@/components/navigation/CommandPalette";
+import type { CommandPaletteItem } from "@/types/portfolio";
 
 const navItems = [
   { href: "/", label: "About" },
@@ -14,7 +16,7 @@ const navItems = [
   { href: "/resume", label: "Resume" },
 ];
 
-export function Navbar() {
+export function Navbar({ commandItems }: { commandItems: CommandPaletteItem[] }) {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const mobileOpen = openPath === pathname;
@@ -70,6 +72,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <CommandPalette items={commandItems} />
           <a
             href={siteConfig.github}
             target="_blank"

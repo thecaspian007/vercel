@@ -156,7 +156,13 @@ export default function AboutHomePage() {
             Education
           </h2>
 
-          <div className="mt-6 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <a
+            href={educationInfo.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${educationInfo.institution} website (opens in a new tab)`}
+            className="group mt-6 block rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-colors hover:border-[var(--border-strong)]"
+          >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3">
                 <GraduationCap
@@ -164,7 +170,7 @@ export default function AboutHomePage() {
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+                  <h3 className="text-lg font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
                     {educationInfo.institution}
                   </h3>
                   <p className="mt-0.5 text-sm font-medium text-[var(--text-secondary)]">
@@ -188,7 +194,7 @@ export default function AboutHomePage() {
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
               {educationInfo.notes}
             </p>
-          </div>
+          </a>
         </section>
 
         {/* Section 3: Professional Snapshot */}

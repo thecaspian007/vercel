@@ -5,16 +5,19 @@ shortTitle: "AI Conversation Sharing & Snapshots"
 organization: "SiftHub"
 role: "Senior Software Engineer"
 timeline: "December 2024 – Present"
-priority: 3
+priority: 4
 featured: true
+hideHeaderMeta: true
+hideRelatedSection: true
+image: "/projects/sifthub-conversation-snapshots.jpg"
 categories:
   - "Backend Engineering"
   - "Distributed Systems"
   - "Architecture and Design"
 summary: "Enterprise AI conversation sharing and immutable versioned snapshotting with secure links, RBAC, tenant isolation, read-only forks, idempotent APIs, and optimistic locking."
-problemStatement: "Sharing AI-generated sales and RFP research links externally or across teams risks exposing subsequent draft edits, leaking cross-tenant data, or corrupting shared state under concurrent updates."
-contribution: "Shipped ChatGPT-like conversation sharing and snapshotting with secure links, RBAC, tenant isolation, immutable versioned snapshots for forked read-only sessions, and idempotent APIs with optimistic locking to prevent race conditions."
-keyOutcome: "Enabled secure public, private, and client-scoped AI conversation sharing with deterministic snapshot immutability and concurrency safety."
+problemStatement: "Pointing share links at live mutable AI threads leaks subsequent draft edits to external clients and triggers duplicate snapshots or lost state under concurrent updates."
+contribution: "Shipped conversation sharing and immutable versioned snapshotting with secure links, RBAC, tenant isolation, read-only forked sessions, idempotent APIs, and optimistic locking."
+keyOutcome: "Delivered secure public, private, and client-scoped AI conversation sharing with deterministic snapshot immutability and concurrency safety."
 stack:
   - "Java"
   - "Spring Boot"
@@ -25,93 +28,72 @@ stack:
   - "AWS EKS"
   - "S3"
 metrics:
-  - label: "Consistency Model"
+  - label: "Concurrency Control"
     value: "Optimistic Locking"
     scope: "Reliability"
-    note: "Idempotent APIs + version checks prevent concurrent snapshot race conditions."
-  - label: "Sharing Governance"
+    note: "Version-token guards + idempotency keys prevent race conditions."
+  - label: "Access Governance"
     value: "RBAC + Tenant Isolation"
     scope: "Security"
-    note: "Supports public, private, and client-scoped links with read-only forks."
+    note: "Public, private, and client-scoped sharing with read-only forks."
   - label: "Snapshot Semantics"
     value: "Immutable Versions"
     scope: "Architecture"
-    note: "Decouples shared viewer state from ongoing live workspace edits."
+    note: "Live workspace edits never mutate published snapshots."
 relatedArticles: []
-relatedProjects:
-  - "enterprise-ai-saas"
-  - "sifthub-agentcore-questionnaire-autofill"
-placeholderNotice: "Internal database collection schemas and exact link-token formats are intentionally omitted."
+relatedProjects: []
 ---
 
 ## Overview
 
-Enterprise teams using AI workspaces frequently need to share curated research threads or RFP answer conversations with colleagues or external prospects. However, pointing a share link directly at a live mutable conversation thread creates serious governance and concurrency risks.
-
-At SiftHub, I shipped a conversation sharing and snapshotting system supporting secure links, RBAC, tenant isolation, immutable versioned snapshots for forked read-only sessions, idempotent APIs, and optimistic locking.
-
-## Business Context
-
-In enterprise B2B sales workflows, a solutions engineer may draft an AI conversation internally, review citations, and share a link with a customer champion or account executive, while continuing to iterate on follow-up prompts privately afterward. Viewers must see the exact approved point-in-time state, never future unreviewed turns or cross-tenant records.
-
-## Problem Statement
-
-1. **Mutation leakage:** Live conversation links expose ongoing internal edits to external viewers who already received a link.
-2. **Concurrent share/edit race conditions:** Double-clicks, retries, or simultaneous updates by collaborators can produce duplicate snapshots or inconsistent version pointers without idempotency and concurrency control.
-3. **Permission & scope boundaries:** Different links require distinct visibility policies (public, private, client-scoped) alongside multi-account organization and sandbox isolation.
-
-## System Requirements
-
-- **Functional:** Shareable link generation, RBAC and tenant-isolated access checks, immutable versioned snapshots, forked read-only sessions, and public/private/client sharing scopes.
-- **Non-Functional:** Idempotent share/snapshot creation APIs; optimistic locking to guard concurrent version updates; zero mutation leakage from live threads into published snapshots; and strict tenant context enforcement on every read.
+Revenue and solutions teams frequently share curated AI conversation threads with internal peers or external prospects. Pointing shared URLs directly at mutable live threads risks exposing future unreviewed edits or cross-tenant records. I built SiftHub's conversation sharing and **immutable versioned snapshotting** system in **Java / Spring Boot** with **RBAC**, **read-only forks**, **idempotent APIs**, and **optimistic locking**.
 
 ## Architecture
 
 <ArchitectureDiagram variant="sifthub-conversation-snapshots" />
 
-### Component Responsibilities
+| Component | Technologies | Responsibility |
+| --- | --- | --- |
+| **Share & Snapshot API** | Java, Spring Boot (EKS) | Evaluates RBAC + sharing scope (`public`, `private`, `client`), validates idempotency keys |
+| **Optimistic Lock Guard** | MongoDB / RDS Version Tokens | Rejects or retries stale concurrent version updates atomically without pessimistic locks |
+| **Immutable Snapshot Store** | MongoDB, AWS S3 | Persists frozen point-in-time turns, citations, and metadata for read-only forked viewers |
+| **Hot Auth Cache** | Redis | Caches active share-link policies and tenant-org visibility scopes for fast read validation |
 
-- **Share & Snapshot API (Java / Spring Boot):** Validates user RBAC permissions, resolves verified tenant/organization context, and enforces idempotency keys on share creation.
-- **Optimistic Lock Guard:** Verifies expected version tokens before advancing snapshot pointers or persisting state transitions so concurrent requests fail safely or retry cleanly without race conditions.
-- **Immutable Snapshot Store:** Persists frozen, versioned point-in-time copies of conversation turns and citations for forked read-only sessions.
+## Snapshot Immutability, Idempotency & Concurrency Flow
 
-## My Role and Contributions
+1. **Share Creation (Idempotent + Versioned):** A share request carries an `idempotency_key` and expected `thread_version`. Duplicate client clicks return the already-created snapshot rather than spawning redundant copies.
+2. **Optimistic Locking:** Updating snapshot metadata or publishing a new version (`v1 -> v2`) enforces conditional writes (`WHERE id = ? AND version = expected_version`), preventing lost updates under concurrent edits.
+3. **Read-Only Fork Isolation:** Viewers opening a shared link resolve an isolated, frozen snapshot (`v1`) governed by explicit link scope (`public`, `private`, or `client`) and tenant boundary, completely decoupled from subsequent turns appended to the author's live thread.
 
-- Shipped conversation sharing and snapshotting for AI chats with secure links, RBAC, and strict tenant isolation.
-- Implemented immutable versioned snapshots for forked, read-only sessions.
-- Designed idempotent APIs and optimistic locking to prevent race conditions during concurrent share and update operations.
+<MermaidDiagram
+  title="Idempotent Snapshot Creation & Read-Only Fork Isolation"
+  caption="Optimistic version guards and immutable storage decouple live author edits from external client views."
+  chart='
+sequenceDiagram
+  participant Author as Author Workspace
+  participant API as Share & Snapshot API (Java)
+  participant Guard as Optimistic Lock + Idempotency
+  participant Store as Immutable Snapshot Store (S3 / MongoDB)
+  participant Viewer as External / Client Viewer
 
-## Key Engineering Decisions
+  Author->>API: POST /share (idempotency_key, expected_version)
+  API->>Guard: Check idempotency_key & thread_version
+  Guard-->>API: Version valid
+  API->>Store: Materialize immutable snapshot v1 + RBAC scope
+  API-->>Author: Share URL (bound to snapshot v1)
+  Author->>Author: Continues editing live thread (v2+)
+  Viewer->>API: GET /shared/{token}
+  API->>API: Verify RBAC / client scope & tenant boundary
+  API->>Store: Read frozen snapshot v1
+  API-->>Viewer: Render read-only v1 (live edits hidden)
+  '
+/>
 
-1. **Immutable versioned snapshots over live-thread pointers:** Materializing a frozen versioned snapshot when sharing ensures live workspace edits never leak into previously shared client links.
-2. **Optimistic locking + idempotent APIs over coarse distributed locks:** Using version checks and idempotency keys prevents duplicate snapshot creation and lost updates under network retries without blocking unrelated tenant traffic.
-3. **Explicit read-only fork boundaries:** Forked shared sessions stay cleanly isolated from the source workspace's mutable state and RBAC permissions.
+## Technical Challenges & Engineering Solutions
 
-## Trade-offs
-
-- **Storage amplification vs. audit/immutability guarantees:** Storing immutable versioned snapshots consumes additional storage per published version compared to pointing at live rows, which is a deliberate trade-off for deterministic auditability and zero accidental data exposure.
-- **Optimistic conflict retries vs. pessimistic locking:** Optimistic locking avoids holding long database locks during API requests, requiring callers/services to handle occasional version-conflict responses cleanly.
-
-## Challenges
-
-- Ensuring RBAC policies, link scopes, and multi-org/sandbox boundaries remain strictly aligned when users switch organizations or access forked read-only views.
-- Guaranteeing safe behavior under client retries and concurrent edits to the same conversation thread.
-
-## Reliability and Scalability
-
-- Idempotent request handling ensures network retries do not generate duplicate shared artifacts.
-- Stateless Spring Boot services on **AWS EKS** validate permissions and serve immutable snapshots cleanly with cache-friendly read paths.
-
-## Measurable Outcomes
-
-- Delivered production AI conversation sharing and immutable versioned snapshotting with RBAC, tenant isolation, idempotent APIs, and optimistic concurrency control across SiftHub's enterprise platform.
-
-## Lessons Learned
-
-- Explicit immutability boundaries (versioned snapshots) combined with optimistic locking eliminate entire classes of authorization drift and concurrency race conditions in collaborative SaaS platforms.
-
-## Related Case Studies
-
-- [Multi-Tenant Licensing, Billing & Sub-50 ms Rate Limiting (SiftHub)](/work/enterprise-ai-saas)
-- [Vendor-Portal-Agnostic Questionnaire Autofill with AgentCore (SiftHub)](/work/sifthub-agentcore-questionnaire-autofill)
-
+| Challenge | Root Cause | Solution |
+| --- | --- | --- |
+| **Post-share edit leakage** | Linking directly to mutable threads exposed later internal prompts to clients | Materialized **immutable versioned snapshots** (`v1`, `v2`) decoupled from live threads |
+| **Duplicate snapshots on retries** | Client double-clicks or network retries re-fired share creation | Enforced **idempotency keys** + **optimistic locking** version checks |
+| **Cross-org/sandbox scope drift** | Multi-account users switching orgs or sandboxes could carry stale permissions | Scoped share-token validation strictly to `(tenant_id, org_id, link_scope)` on every read |
+| **Pessimistic DB lock contention** | Holding write locks during S3/DB snapshot serialization blocked active chat turns | Used non-blocking **optimistic version tokens** with clean conflict handling |

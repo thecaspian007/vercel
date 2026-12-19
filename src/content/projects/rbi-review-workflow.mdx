@@ -4,19 +4,25 @@ title: "RBI Video KYC Review Workflow"
 shortTitle: "RBI Video KYC Review Workflow"
 organization: "IDfy"
 role: "Software Engineer / Senior Software Engineer"
-timeline: "2022 – 2024 (IDfy)"
-priority: 5
+timeline: "2022 – 2024"
+priority: 6
 featured: true
+hideHeaderMeta: true
+hideRelatedSection: true
+image: "/projects/rbi-review-workflow.jpg"
+productUrl: "https://www.idfy.com/use-cases/onboarding/identity-verification-&-video-kyc/"
+productLabel: "IDfy Onboarding & Video KYC"
 categories:
   - "Backend Engineering"
   - "Distributed Systems"
   - "Architecture and Design"
-summary: "Automated, queue-driven compliance review pipeline that scaled daily Video KYC review capacity from 2,000 to 80,000 reviews and cut turnaround time from 2 days to under 60 seconds while meeting RBI compliance."
-problemStatement: "Manual, poorly batched Video KYC compliance review workflows created multi-day backlogs (2 days turnaround) and capped daily operational capacity at ~2,000 reviews, delaying customer onboarding for regulated financial enterprises."
-contribution: "Optimized the post-call reviewer workflow system and event-driven pipeline with automated pre-validation, queue-based processing, state-machine reliability, and audit traceability."
-keyOutcome: "Expanded daily review capacity from 2,000 to 80,000 daily reviews (40×) and reduced turnaround time from 2 days to under 60 seconds while meeting RBI compliance."
+summary: "Automated post-call RBI Video KYC compliance pipeline using Elixir, Java, and RabbitMQ to store seekable call recordings, extract document frames and speech, verify Aadhaar/PAN/VoterID/DL/Bank OCR, and enforce UI PII masking at 80K reviews/day in under 60 seconds."
+problemStatement: "RBI mandates independent post-call review of every Video KYC recording to block spoofed or morphed submissions without rejecting genuine customers, but manual processing capped throughput at ~2,000 reviews/day with a 2-day turnaround."
+contribution: "Engineered Elixir and Java backend pipelines, RabbitMQ event-driven orchestration, video/speech/OCR pre-validation workflows, PII masking guards, and ClickHouse SLA telemetry."
+keyOutcome: "Scaled daily review capacity from 2,000 to 80,000 reviews/day (40×) and reduced turnaround time from 2 days to under 60 seconds while meeting RBI V-CIP compliance."
 stack:
   - "Java"
+  - "Elixir"
   - "Microservices"
   - "RabbitMQ"
   - "ClickHouse"
@@ -31,122 +37,81 @@ metrics:
     value: "2 days → <60s"
     scope: "Operational Impact"
     note: "End-to-end compliance review latency improvement."
-relatedArticles:
-  - "message-delivery-retries-and-idempotency"
-relatedProjects:
-  - "real-time-video-kyc"
-  - "enterprise-ai-saas"
-placeholderNotice: "Exact breakdown of manual vs. automated rule percentages and internal team attribution details are flagged for confirmation in CONTENT_REVIEW.md."
+relatedArticles: []
+relatedProjects: []
 ---
 
-## Overview
+## Overview & RBI Compliance Mandate
 
-In regulated RBI Video KYC operations, completing the live video call is only half of the verification lifecycle. Every session must undergo a structured compliance review (verifying audio/video artifacts, identity checks, location/compliance rules, and audit trails) before an enterprise bank can activate a customer's account.
+Under Reserve Bank of India (RBI) V-CIP regulations, every completed live Video KYC session must undergo an independent post-call audit (maker-checker review).
 
-I optimized the post-call reviewer workflow system and event-driven pipeline at IDfy, transforming this compliance review stage from a multi-day bottleneck into a near-real-time operation.
+This review gate enforces two strict invariants: **no fraudulent user passes KYC** (catching spoofed calls, morphed IDs, or mismatched faces/data) and **no genuine customer is wrongly rejected**. Reviewers cross-check uploaded KYC data against the recorded Video KYC call, verified artifacts, and AI pre-check signals before account activation.
 
-## Business Context
-
-For banks and fintechs, onboarding latency directly impacts activation rates. When Video KYC reviews took ~2 days to finalize, end customers dropped off during account opening, and enterprise operations teams hit hard throughput ceilings around ~2,000 reviews per day during growth campaigns.
-
-Scaling operations linearly by adding more manual reviewers to unstructured queues was neither cost-effective nor fast enough to satisfy enterprise SLAs.
-
-## Problem Statement
-
-The original review operations suffered from several systemic bottlenecks:
-
-1. **Sequential, manual handling:** Reviewers spent excessive time manually assembling session artifacts and verifying routine checklist items before reaching actual edge-case judgments.
-2. **Lack of queue prioritization and automated pre-validation:** Incomplete or failed sessions mixed with valid sessions, wasting human review bandwidth.
-3. **Fragile state transitions and error recovery:** Transient failures in downstream artifact retrieval or verification checks stalled tasks silently without clear retry or dead-letter handling.
-4. **Limited SLA visibility:** Operations leads lacked granular queue-age and stage-level bottleneck telemetry.
-
-## System Requirements
-
-- **Functional:** Automated post-call ingestion of Video KYC artifacts, rule-based pre-checks, structured task routing into reviewer queues, deterministic state transitions, and RBI compliance audit logging.
-- **Non-Functional:** Support 80,000 daily review workflows with end-to-end turnaround under 60 seconds; idempotent task execution under message redelivery; bounded retries with clear failure isolation; and analytical visibility into queue SLAs.
-
-## Architecture
+## Architecture & Review Pipeline
 
 <ArchitectureDiagram variant="rbi-review-workflow" />
 
-### Pipeline Stages
+## Video Storage & Reviewer UI Playback
 
-1. **Event Ingestion:** Call-completion events trigger asynchronous workflow creation via **RabbitMQ** instead of relying on periodic batch polling.
-2. **Automated Pre-Checks:** Backend workers validate required artifacts and run automated verification steps before surfacing the case to human reviewers.
-3. **Prioritized Reviewer Routing:** Clean, pre-validated cases enter active review queues with SLA tracking rather than sitting in unindexed backlogs.
-4. **Analytics & SLA Monitoring:** State transition timestamps flow into **ClickHouse** and **Metabase** dashboards so operational bottlenecks are visible immediately.
+- **Recording Muxing & Object Storage:** Raw Janus `.mjr` and Ant Media media streams are converted asynchronously into standard seekable **MP4 / HLS** assets stored in cloud object storage with encryption at rest.
+- **Byte-Range Streaming & Timeline Markers:** The reviewer UI streams video via short-lived signed URLs supporting **HTTP `Range` byte requests**, enabling instant seeking directly to timestamped events (consent spoken, face capture, PAN/OVD shown) without buffering the entire recording.
 
-<Callout type="placeholder" title="Scope & Attribution Note">
-Expanding review capacity from 2,000 to 80,000/day and cutting turnaround from 2 days to under 60 seconds involved both engineering optimization and operational workflow improvements. My contributions focused on the backend services, event-driven queue processing, reliability, and telemetry layers.
-</Callout>
+## Automated Extraction: Video Frames, Speech & Document OCR
 
-## My Role and Contributions
+To eliminate manual artifact assembly before a reviewer opens a case, **Elixir** and **Java** workers execute parallel pre-validation over **RabbitMQ**:
 
-- **Workflow Automation & Backend Services:** Implemented backend state transitions and automated pre-processing stages in Java microservices to eliminate manual handoffs.
-- **Queue-Based Processing & Reliability:** Worked on RabbitMQ consumer pipelines, idempotent message handling, retry semantics, and error isolation so transient downstream errors did not lose or duplicate review tasks.
-- **Audit Traceability & Telemetry:** Contributed to compliance audit traceability and event instrumentation feeding ClickHouse and Metabase dashboards used to track queue depth, stage durations, and SLA compliance.
+1. **Video Frame & Face Verification:**
+   - Extracts candidate frames around document-hold and liveness timestamps, scores frames for sharpness/glare, runs **face match** between live call frames and ID portraits, and flags screen/presentation spoofing.
+2. **Speech Extraction & Spoken-Prompt Verification:**
+   - Demuxes the audio track and runs speech-to-text (ASR) transcription to verify that spoken random digits/OTPs and consent phrases match the session challenge.
+3. **Uploaded Document OCR & Validation:**
+   - Normalizes orientation/skew and extracts structured attributes across Indian Official Valid Documents (OVDs):
+     - **Aadhaar Card:** Verhoeff checksum validation, UIDAI format parsing, name/DOB/address extraction, and XML/CKYC cross-matching.
+     - **PAN Card:** `[A-Z]{5}[0-9]{4}[A-Z]` validation, PAN holder name, father's name, and DOB verification.
+     - **Voter ID / Driving License:** EPIC / DL pattern parsing, validity window verification, and demographic normalization.
+     - **Bank Documents:** IFSC validation, account number extraction, and account-holder name matching.
 
-## Technical Implementation
+## PII Masking Logic on the Reviewer UI
+
+To satisfy UIDAI and RBI privacy mandates, reviewers must verify Aadhaar details without exposing full 12-digit Aadhaar numbers:
+
+- **Coordinate-Based Image Redaction:** OCR returns bounding-box coordinates (`x, y, width, height`) for detected Aadhaar numbers; workers mask the first 8 digits (`XXXX-XXXX-1234`) directly on rendered review artifacts. If orientation or bounding-box confidence falls below threshold, strict fallback rules redact the full candidate zone rather than leaking unmasked digits.
+- **API & DTO Masking:** **Elixir** and **Java** backend services sanitize all reviewer-facing DTOs so unmasked Aadhaar strings never leave encrypted vault boundaries into browser payloads or frontend logs.
+
+## Review State Machine & Reliability
 
 <MermaidDiagram
-  title="Review Task State Machine (Conceptual)"
-  caption="Explicit state transitions prevent double-assignment and make stalled tasks observable."
+  title="Idempotent Post-Call Review State Machine"
+  caption="RabbitMQ events trigger parallel extraction, OCR, and PII masking with explicit state guards before routing to reviewers."
   chart='
 stateDiagram-v2
-  [*] --> CallCompleted
-  CallCompleted --> PreCheckQueued: Publish RabbitMQ event
-  PreCheckQueued --> PreChecking: Worker claims task (idempotent)
-  PreChecking --> ReadyForReview: Automated checks pass
-  PreChecking --> RetryOrDLQ: Transient / validation failure
-  RetryOrDLQ --> PreCheckQueued: Exponential backoff retry
-  ReadyForReview --> UnderReview: Assigned to reviewer
-  UnderReview --> Approved: Compliance verified
-  UnderReview --> Rejected: Compliance failed
+  [*] --> CallEnded
+  CallEnded --> MediaMuxing: Mux .mjr to MP4/HLS + Object Store
+  MediaMuxing --> ParallelChecks: Publish RabbitMQ job
+  ParallelChecks --> FrameAndSpeechAI: Extract doc frames + ASR + Face match
+  ParallelChecks --> DocumentOCR: Extract & validate PAN/Aadhaar/DL/Bank
+  DocumentOCR --> PIIMasking: Mask first 8 Aadhaar digits (BBox + DTO)
+  FrameAndSpeechAI --> ReadyForReview
+  PIIMasking --> ReadyForReview
+  ReadyForReview --> ReviewerAudit: Stream via HTTP Range + verify video vs docs
+  ReviewerAudit --> Approved
+  ReviewerAudit --> Rejected
   '
 />
 
-<ExpandableDetail title="Deep Dive: Avoiding Duplicate Work & Stalled Tasks in Queue Workflows" subtitle="Idempotency and state guards in asynchronous compliance pipelines">
-When processing tens of thousands of review jobs daily across distributed workers:
-- **Idempotency Keys & State Guards:** Workers verify the current persisted workflow state before executing side effects, using conditional updates so redelivered RabbitMQ messages cannot duplicate review records or double-notify enterprise webhooks.
-- **Dead-Letter Isolation:** Poison payloads or unrecoverable artifact errors route to dedicated retry/DLQ paths instead of blocking healthy tasks at the head of the queue.
-</ExpandableDetail>
+## Technical Issues Faced & Engineering Solutions
 
-## Key Engineering Decisions
-
-1. **Event-driven initiation over batch polling:** Triggering review preparation immediately upon call completion eliminated idle batch-window delays that previously added hours to turnaround time.
-2. **Automated pre-validation before human touchpoints:** Filtering and pre-assembling artifacts before a reviewer opens a case dramatically reduced per-review handling time.
-3. **Stage-level timestamp telemetry in ClickHouse:** Recording timestamps at each state transition allowed teams to pinpoint whether delays came from artifact generation, worker queues, or reviewer capacity.
-
-## Trade-offs
-
-- **Event-driven complexity vs. simple cron batches:** Moving to continuous RabbitMQ-driven state machines required stronger idempotency, retry policies, and consumer monitoring than simple scheduled batch jobs, but was essential to achieve sub-60-second SLAs.
-- **Strict state-machine constraints vs. ad-hoc updates:** Enforcing legal state transitions adds slight schema rigidity, while preventing race conditions between automated workers and human reviewers.
-
-## Challenges
-
-- Handling out-of-order post-call events (e.g., media recording completion arriving after call-end signaling).
-- Preventing transient third-party verification timeouts from causing queue backlogs during peak banking hours.
-- Maintaining full auditability of every automated and manual decision for RBI regulatory compliance.
-
-## Reliability and Scalability
-
-- Horizontally scalable **Java** workflow consumers backed by **RabbitMQ**.
-- Clear separation between transient retries and terminal failures so operational queues stay responsive under partial downstream degradation.
-- Continuous SLA monitoring via **ClickHouse** and **Metabase**.
+| Technical Issue | Root Cause | Solution |
+| --- | --- | --- |
+| **Out-of-order media arrival** | Call-ended event fired before `.mjr` -> MP4 muxing & upload finished | Decoupled media-ready vs call-end events with bounded backoff retries in RabbitMQ |
+| **Blurry / glare-heavy video frames** | Handheld mobile movement degraded single-frame OCR & face match | Implemented multi-frame sharpness scoring to pick optimal frames before AI scoring |
+| **Rotated/skewed Aadhaar masking risk** | OCR bounding-box drift could leave digits partially unmasked | Added deskew normalization + strict confidence gate with full-region fallback masking |
+| **Multilingual & noisy ASR mismatches** | Background noise and regional accents across 10+ languages | Audio normalization + fuzzy/phonetic matching against expected prompt tokens |
+| **Duplicate task execution at scale** | Queue redeliveries under burst traffic (up to 80K/day) | Idempotency keys + conditional DB state transitions + Dead-Letter Queue isolation |
 
 ## Measurable Outcomes
 
-| Metric | Before | After | Scope |
+| Metric | Before | After | Impact |
 | --- | --- | --- | --- |
-| Daily Review Capacity | ~2,000 / day | **80,000 / day** | Team & engineering operational impact (40×) |
-| End-to-End Turnaround | ~2 days | **< 60 seconds** | Team & engineering operational impact |
-
-## Lessons Learned
-
-- Turnaround-time breakthroughs rarely come from speeding up one database query; they come from eliminating idle waiting states between stages and automating repetitive pre-checks.
-- In compliance workflows, **explicit state machines + idempotent consumers** are the difference between resilient scale and silent operational drift.
-
-## Related Case Studies
-
-- [Real-Time Video KYC Platform (IDfy)](/work/real-time-video-kyc)
-- [Enterprise AI SaaS Platform (SiftHub)](/work/enterprise-ai-saas)
+| Daily Review Capacity | ~2,000 / day | **80,000 / day** | **40×** operational throughput |
+| End-to-End Turnaround | ~2 days | **< 60 seconds** | Near-real-time onboarding activation |

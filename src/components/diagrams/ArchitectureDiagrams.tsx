@@ -1,6 +1,7 @@
 import React from "react";
 
 export type DiagramVariant =
+  | "sifthub-connectors-ai-teammate"
   | "enterprise-ai-saas"
   | "sifthub-agentcore-autofill"
   | "sifthub-conversation-snapshots"
@@ -149,6 +150,129 @@ export function ArchitectureDiagram({
   variant,
   caption,
 }: ArchitectureDiagramProps) {
+  if (variant === "sifthub-connectors-ai-teammate") {
+    return (
+      <DiagramFrame
+        title="SiftHub Connectors & AI Teammate · Ingestion, Elasticsearch Hybrid k-NN, Reranking & HITL"
+        caption={
+          caption ??
+          "Ingestion pipeline syncs 20+ SaaS connectors into chunked embeddings + filename/BM25 fields in Elasticsearch; AI Teammate queries run hybrid k-NN + lexical search, reranking, grounded LLM synthesis, and HITL feedback."
+        }
+        legend={[
+          { label: "Ingestion / Query API", tone: "core" },
+          { label: "Async / Vector / AI", tone: "async" },
+          { label: "Elasticsearch / Store", tone: "data" },
+          { label: "SaaS & Users", tone: "external" },
+        ]}
+      >
+        <svg
+          viewBox="0 0 820 350"
+          className="h-auto w-full min-w-[660px]"
+          role="img"
+          aria-label="SiftHub connectors ingestion and AI Teammate k-NN retrieval architecture"
+        >
+          <SvgArrowDefs id="arr-conn" />
+
+          <NodeBox
+            x={16}
+            y={28}
+            w={165}
+            h={72}
+            title="20+ SaaS Connectors"
+            subtitle="Salesforce · Slack · Confluence · Drive"
+            tone="external"
+          />
+          <NodeBox
+            x={222}
+            y={28}
+            w={175}
+            h={72}
+            title="Sync & Chunking"
+            subtitle="SQS · Delta Cursors · Overlap Chunks"
+            tone="core"
+          />
+          <NodeBox
+            x={438}
+            y={28}
+            w={165}
+            h={72}
+            title="Embedding Service"
+            subtitle="Dense Vectors + Metadata"
+            tone="async"
+          />
+          <NodeBox
+            x={638}
+            y={28}
+            w={166}
+            h={188}
+            title="Elasticsearch Vector DB"
+            subtitle="k-NN Vectors · Filename & BM25 · ACLs"
+            tone="data"
+          />
+
+          <NodeBox
+            x={16}
+            y={144}
+            w={165}
+            h={72}
+            title="AI Teammate Query"
+            subtitle="Web · Slack · Teams · Extension"
+            tone="external"
+          />
+          <NodeBox
+            x={222}
+            y={144}
+            w={175}
+            h={72}
+            title="Hybrid Retrieval"
+            subtitle="k-NN Semantic + Filename Search"
+            tone="core"
+          />
+          <NodeBox
+            x={438}
+            y={144}
+            w={165}
+            h={72}
+            title="Reranking Model"
+            subtitle="Cross-Encoder · Authority Boost"
+            tone="async"
+          />
+          <NodeBox
+            x={222}
+            y={254}
+            w={175}
+            h={68}
+            title="Grounded LLM Answer"
+            subtitle="Context Synthesis + Citations"
+            tone="core"
+          />
+          <NodeBox
+            x={438}
+            y={254}
+            w={165}
+            h={68}
+            title="HITL Verification"
+            subtitle="SME Review · Approved Q&A"
+            tone="async"
+          />
+
+          <g stroke="var(--diagram-stroke)" strokeWidth="1.2" fill="none" markerEnd="url(#arr-conn)">
+            <path d="M 181 64 H 220" />
+            <path d="M 397 64 H 436" />
+            <path d="M 603 64 H 636" />
+            <path d="M 181 180 H 220" />
+            <path d="M 397 180 H 436" />
+            <path d="M 636 168 H 605" />
+            <path d="M 397 166 H 636" />
+            <path d="M 520 216 L 365 252" />
+            <path d="M 397 288 H 436" />
+            <path d="M 603 288 H 721 V 218" />
+          </g>
+        </svg>
+      </DiagramFrame>
+    );
+  }
+
   if (variant === "enterprise-ai-saas") {
     return (
       <DiagramFrame
@@ -486,105 +610,128 @@ export function ArchitectureDiagram({
   if (variant === "real-time-video-kyc") {
     return (
       <DiagramFrame
-        title="Conceptual Architecture · Real-Time Video KYC (Control vs. Media Plane)"
+        title="Video KYC Architecture · WebRTC Signaling, ICE/STUN/TURN, Janus & Ant Media Fallback"
         caption={
           caption ??
-          "Separation of signaling/session orchestration (Java microservices) from real-time RTP media routing (WebRTC + Janus), paired with asynchronous RabbitMQ post-call processing and ClickHouse/Logstash observability."
+          "Peer signaling (SDP/Trickle ICE) negotiates direct or TURN-relayed SRTP paths into Janus (primary media server) with Ant Media Server as failover, while Java/Golang microservices manage session state and RabbitMQ handles async post-call pipelines."
         }
         legend={[
           { label: "Control / Signaling", tone: "core" },
           { label: "Media / Async", tone: "async" },
           { label: "Telemetry / Store", tone: "data" },
-          { label: "Clients / Banks", tone: "external" },
+          { label: "Clients / NAT", tone: "external" },
         ]}
       >
         <svg
-          viewBox="0 0 820 320"
-          className="h-auto w-full min-w-[640px]"
+          viewBox="0 0 820 360"
+          className="h-auto w-full min-w-[660px]"
           role="img"
-          aria-label="Real-time Video KYC architecture separating signaling and Janus media server"
+          aria-label="Real-time Video KYC architecture with WebRTC ICE/STUN/TURN, Janus primary, Ant Media fallback, and packet routing"
         >
           <SvgArrowDefs id="arr-vkyc" />
 
           <NodeBox
             x={16}
-            y={42}
-            w={165}
-            h={62}
-            title="Customer & Agent UI"
-            subtitle="Browser WebRTC · ICE / STUN"
+            y={30}
+            w={170}
+            h={72}
+            title="Customer & Agent"
+            subtitle="RTCPeerConnection · Opus/VP8"
+            tone="external"
+          />
+          <NodeBox
+            x={16}
+            y={152}
+            w={170}
+            h={68}
+            title="ICE / STUN / TURN"
+            subtitle="Host · srflx · Relay (TCP/443)"
             tone="external"
           />
           <NodeBox
             x={245}
-            y={30}
-            w={205}
-            h={78}
-            title="Signaling & Session API"
-            subtitle="Java Microservices · Auth · State"
+            y={26}
+            w={210}
+            h={80}
+            title="Signaling & Control Plane"
+            subtitle="Java & Golang · SDP · Call Alloc"
             tone="core"
           />
           <NodeBox
             x={245}
-            y={155}
-            w={205}
-            h={82}
-            title="Janus Media Server"
-            subtitle="WebRTC SFU · TURN · Recording"
+            y={144}
+            w={210}
+            h={76}
+            title="Janus Media Server (Primary)"
+            subtitle="SFU · SRTP · NACK/PLI · .mjr Rec"
             tone="async"
           />
           <NodeBox
-            x={515}
-            y={30}
+            x={245}
+            y={252}
+            w={210}
+            h={68}
+            title="Ant Media Server (Fallback)"
+            subtitle="Failover Media Relay & Recording"
+            tone="async"
+          />
+          <NodeBox
+            x={520}
+            y={26}
             w={135}
-            h={78}
+            h={80}
             title="RabbitMQ"
-            subtitle="Session Events & Jobs"
+            subtitle="Call Events · Jobs"
             tone="async"
           />
           <NodeBox
-            x={682}
-            y={30}
-            w={122}
-            h={78}
-            title="Downstream Svcs"
-            subtitle="KYC Checks · Webhooks"
+            x={685}
+            y={26}
+            w={120}
+            h={80}
+            title="KYC & Webhooks"
+            subtitle="Object Store · Sync"
             tone="core"
           />
           <NodeBox
-            x={515}
-            y={162}
-            w={289}
-            h={74}
-            title="Observability & Analytics Pipeline"
-            subtitle="Logstash · ClickHouse · Kibana · Grafana · Metabase"
+            x={520}
+            y={148}
+            w={285}
+            h={72}
+            title="Telemetry & Analytics"
+            subtitle="ClickHouse · Logstash · Kibana · Metabase"
             tone="data"
           />
           <NodeBox
-            x={16}
-            y={165}
-            w={165}
-            h={64}
-            title="K8s / Cloud Infra"
-            subtitle="GKE / AWS · Docker Pods"
+            x={520}
+            y={252}
+            w={285}
+            h={68}
+            title="Cloud Runtime"
+            subtitle="K8s (GKE / AWS) · Docker Pods"
             tone="data"
           />
 
           <g stroke="var(--diagram-stroke)" strokeWidth="1.2" fill="none" markerEnd="url(#arr-vkyc)">
-            <path d="M 181 68 H 243" />
-            <path d="M 140 104 V 188 H 243" />
-            <path d="M 347 108 V 153" />
-            <path d="M 450 69 H 513" />
-            <path d="M 650 69 H 680" />
-            <path d="M 450 198 H 513" />
-            <path d="M 582 108 V 160" />
+            <path d="M 186 64 H 243" />
+            <path d="M 101 102 V 150" />
+            <path d="M 186 184 H 243" />
+            <path d="M 135 220 V 286 H 243" />
+            <path d="M 350 106 V 142" />
+            <path d="M 455 66 H 518" />
+            <path d="M 655 66 H 683" />
+            <path d="M 455 184 H 518" />
+            <path d="M 588 106 V 146" />
           </g>
 
-          <text x="195" y="58" fontSize="10" fill="var(--text-muted)">
-            Signaling
+          <text x="192" y="54" fontSize="9.5" fill="var(--text-muted)">
+            SDP / Trickle ICE
           </text>
-          <text x="155" y="146" fontSize="10" fill="var(--text-muted)">
-            RTP Media
+          <text x="194" y="176" fontSize="9.5" fill="var(--text-muted)">
+            SRTP / RTP
+          </text>
+          <text x="148" y="276" fontSize="9.5" fill="var(--text-muted)">
+            Fallback path
           </text>
         </svg>
       </DiagramFrame>
@@ -594,76 +741,109 @@ export function ArchitectureDiagram({
   if (variant === "rbi-review-workflow") {
     return (
       <DiagramFrame
-        title="Conceptual Workflow · High-Throughput RBI Video KYC Review Pipeline"
+        title="RBI V-CIP Audit Pipeline · Media Storage, Frame/Speech Extraction, OCR & PII Masking"
         caption={
           caption ??
-          "Queue-driven review pipeline transitioning KYC sessions from manual 2-day backlogs (2K/day) to automated pre-validation, prioritized routing, and sub-60-second turnaround (80K/day capacity)."
+          "Post-call recorded media flows to object storage (MP4/HLS for UI seeking) while RabbitMQ triggers Elixir and Java workers for key-frame/speech extraction, Indian OVD OCR validation, and bounding-box PII masking."
         }
         legend={[
-          { label: "Orchestration / Rules", tone: "core" },
-          { label: "RabbitMQ Queues", tone: "async" },
-          { label: "Analytics / SLA", tone: "data" },
+          { label: "Elixir / Java Services", tone: "core" },
+          { label: "RabbitMQ / Extraction", tone: "async" },
+          { label: "Storage / Telemetry", tone: "data" },
         ]}
       >
         <svg
-          viewBox="0 0 820 240"
-          className="h-auto w-full min-w-[640px]"
+          viewBox="0 0 820 340"
+          className="h-auto w-full min-w-[660px]"
           role="img"
-          aria-label="RBI Video KYC automated review workflow diagram"
+          aria-label="RBI Video KYC post-call review architecture with video storage, frame and speech extraction, OCR, and PII masking"
         >
           <SvgArrowDefs id="arr-rbi" />
 
           <NodeBox
             x={16}
-            y={64}
-            w={140}
-            h={68}
-            title="Call Completed"
-            subtitle="Video · Geo · Artifacts"
+            y={30}
+            w={165}
+            h={72}
+            title="Video & Upload Input"
+            subtitle="Janus/Ant Rec · Aadhaar · PAN · DL"
             tone="external"
           />
           <NodeBox
-            x={196}
-            y={64}
-            w={150}
-            h={68}
-            title="Ingestion Queue"
-            subtitle="RabbitMQ · Idempotent"
+            x={225}
+            y={30}
+            w={175}
+            h={72}
+            title="Media & Object Store"
+            subtitle="MP4/HLS · HTTP Range · Signed URL"
+            tone="data"
+          />
+          <NodeBox
+            x={225}
+            y={142}
+            w={175}
+            h={72}
+            title="RabbitMQ Event Bus"
+            subtitle="Idempotent Jobs · Retry / DLQ"
             tone="async"
           />
           <NodeBox
-            x={386}
-            y={46}
-            w={190}
-            h={104}
-            title="Automated Pre-Checks"
-            subtitle="Artifact Validation · Rule Engine · Retry / DLQ"
+            x={445}
+            y={26}
+            w={185}
+            h={80}
+            title="Video & Speech AI"
+            subtitle="Doc Frame Extract · ASR · Face Match"
+            tone="async"
+          />
+          <NodeBox
+            x={445}
+            y={138}
+            w={185}
+            h={80}
+            title="OVD OCR & Cross-Check"
+            subtitle="Aadhaar · PAN · Voter/DL · Bank · CKYC"
             tone="core"
           />
           <NodeBox
-            x={616}
-            y={30}
-            w={188}
-            h={64}
-            title="Reviewer Queue"
-            subtitle="Priority Routing · <60s SLA"
+            x={445}
+            y={246}
+            w={185}
+            h={68}
+            title="PII Masking Guard"
+            subtitle="BBox Redaction · DTO Masking"
             tone="core"
           />
           <NodeBox
-            x={616}
-            y={128}
-            w={188}
-            h={64}
-            title="ClickHouse & Metabase"
-            subtitle="Throughput · SLA Telemetry"
+            x={666}
+            y={64}
+            w={138}
+            h={96}
+            title="Maker-Checker UI"
+            subtitle="Video Seek · Masked Docs · Elixir/Java"
+            tone="core"
+          />
+          <NodeBox
+            x={666}
+            y={204}
+            w={138}
+            h={86}
+            title="Audit & SLA Store"
+            subtitle="ClickHouse · Metabase · 80K/day"
             tone="data"
           />
 
           <g stroke="var(--diagram-stroke)" strokeWidth="1.2" fill="none" markerEnd="url(#arr-rbi)">
-            <path d="M 156 98 H 194" />
-            <path d="M 346 98 H 384" />
-            <path d="M 576 80 L 614 64" />
-            <path d="M 576 118 L 614 156" />
+            <path d="M 181 66 H 223" />
+            <path d="M 98 102 V 178 H 223" />
+            <path d="M 312 102 V 140" />
+            <path d="M 400 162 L 443 74" />
+            <path d="M 400 178 H 443" />
+            <path d="M 630 66 L 664 96" />
+            <path d="M 538 218 V 244" />
+            <path d="M 630 278 L 664 140" />
+            <path d="M 630 190 L 664 236" />
+            <path d="M 735 160 V 202" />
           </g>
         </svg>
       </DiagramFrame>
@@ -673,66 +853,87 @@ export function ArchitectureDiagram({
   if (variant === "custom-domain-infrastructure") {
     return (
       <DiagramFrame
-        title="Conceptual Architecture · Enterprise Custom Domain Routing"
+        title="Custom Domain Routing · Branded CNAME / Reverse Proxy to Multi-Tenant K8s Origin"
         caption={
           caption ??
-          "Conceptual flow from enterprise customer CNAME configuration through cloud load balancers, TLS termination, and Kubernetes Ingress to tenant-aware backend services."
+          "Customers serve KYC under branded URLs (kyc.amex.com via CNAME or amex.com/video-kyc via reverse proxy) through TLS/SNI termination, Kubernetes Ingress host routing, and strict tenant allowlist validation."
         }
         legend={[
           { label: "Ingress / Control", tone: "core" },
-          { label: "DNS / Edge", tone: "external" },
-          { label: "Cloud / K8s", tone: "data" },
+          { label: "DNS / CDN Edge", tone: "external" },
+          { label: "Cloud / Cache", tone: "data" },
         ]}
       >
         <svg
-          viewBox="0 0 820 220"
-          className="h-auto w-full min-w-[640px]"
+          viewBox="0 0 820 270"
+          className="h-auto w-full min-w-[660px]"
           role="img"
-          aria-label="Custom domain infrastructure routing diagram"
+          aria-label="Custom domain infrastructure routing diagram for branded enterprise URLs"
         >
           <SvgArrowDefs id="arr-dns" />
 
           <NodeBox
             x={16}
-            y={66}
-            w={160}
-            h={68}
-            title="Tenant DNS"
-            subtitle="kyc.customer.com (CNAME)"
+            y={30}
+            w={175}
+            h={66}
+            title="Branded Subdomain"
+            subtitle="kyc.amex.com (CNAME + CAA)"
             tone="external"
           />
           <NodeBox
-            x={216}
-            y={66}
+            x={16}
+            y={136}
+            w={175}
+            h={66}
+            title="Customer Reverse Proxy"
+            subtitle="amex.com/video-kyc (X-Fwd-Host)"
+            tone="external"
+          />
+          <NodeBox
+            x={235}
+            y={76}
             w={165}
-            h={68}
+            h={82}
             title="Cloud Load Balancer"
-            subtitle="Health Checks · TLS Edge"
+            subtitle="TLS / SNI Termination · Health"
             tone="data"
           />
           <NodeBox
-            x={421}
-            y={66}
+            x={440}
+            y={76}
             w={175}
-            h={68}
+            h={82}
             title="Kubernetes Ingress"
-            subtitle="Host Routing · Cert Lifecycle"
+            subtitle="Host / Path Rules · ACME Certs"
             tone="core"
           />
           <NodeBox
-            x={636}
-            y={66}
-            w={168}
-            h={68}
-            title="Tenant Services"
-            subtitle="Host Header → Tenant Config"
+            x={652}
+            y={34}
+            w={152}
+            h={72}
+            title="Domain Registry"
+            subtitle="Redis Cache · Host Allowlist"
+            tone="data"
+          />
+          <NodeBox
+            x={652}
+            y={136}
+            w={152}
+            h={72}
+            title="KYC & Onboarding"
+            subtitle="Tenant Branding · Java Svcs"
             tone="core"
           />
 
           <g stroke="var(--diagram-stroke)" strokeWidth="1.2" fill="none" markerEnd="url(#arr-dns)">
-            <path d="M 176 100 H 214" />
-            <path d="M 381 100 H 419" />
-            <path d="M 596 100 H 634" />
+            <path d="M 191 63 L 233 98" />
+            <path d="M 191 169 L 233 136" />
+            <path d="M 400 117 H 438" />
+            <path d="M 615 98 L 650 72" />
+            <path d="M 615 136 L 650 168" />
+            <path d="M 728 106 V 134" />
           </g>
         </svg>
       </DiagramFrame>
